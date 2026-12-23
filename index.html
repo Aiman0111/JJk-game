@@ -1,177 +1,714 @@
 <!doctype html>
 <html lang="ms">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CURSED CLASH — Real-Life AR Battle</title>
 <style>
 :root{color-scheme:dark;--cyan:#38bdf8;--red:#fb5365;--violet:#c084fc}
-*{box-sizing:border-box}body{margin:0;background:#070b16;color:#f5f7ff;font:15px system-ui,Segoe UI,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#070b16;color:#f5f7ff;font:15px system-ui,Segoe UI,sans-serif}
 header{padding:14px 18px;display:flex;gap:12px;align-items:center;justify-content:space-between;background:#0c1425;border-bottom:1px solid #24314b}
-h1{font-size:clamp(18px,3vw,27px);margin:0;letter-spacing:.08em}small,.muted{color:#9eacc8}
+h1{font-size:clamp(18px,3vw,27px);margin:0;letter-spacing:.08em}
+small,.muted{color:#9eacc8}
 button{border:0;border-radius:10px;padding:11px 16px;font-weight:750;cursor:pointer;background:#7c3aed;color:white}
-button.secondary{background:#26344e;color:#e7efff}button:disabled{opacity:.5;cursor:not-allowed}
+button.secondary{background:#26344e;color:#e7efff}
+button:disabled{opacity:.5;cursor:not-allowed}
 main{max-width:1200px;margin:auto;padding:14px;display:grid;gap:14px}
 .stage{position:relative;overflow:hidden;border:1px solid #293957;border-radius:18px;background:#020617;aspect-ratio:16/9;min-height:300px}
 video,canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
 canvas{pointer-events:none}
 .hud{position:absolute;inset:12px 12px auto;display:grid;grid-template-columns:1fr 1fr;gap:12px;z-index:2}
 .player{padding:10px 12px;background:#07101dcc;border:1px solid #52627e88;border-radius:12px;backdrop-filter:blur(8px)}
-.player.right{text-align:right}.name{font-weight:900;letter-spacing:.12em}.hp{height:12px;background:#29354b;border-radius:99px;overflow:hidden;margin-top:7px}.fill{height:100%;width:100%;background:linear-gradient(90deg,#22c55e,#a3e635);transition:width .2s}
+.player.right{text-align:right}
+.name{font-weight:900;letter-spacing:.12em}
+.hp{height:12px;background:#29354b;border-radius:99px;overflow:hidden;margin-top:7px}
+.fill{height:100%;width:100%;background:linear-gradient(90deg,#22c55e,#a3e635);transition:width .2s}
 .right .fill{margin-left:auto;background:linear-gradient(90deg,#fb7185,#ef4444)}
 .hint{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);padding:7px 12px;border-radius:99px;background:#07101dcc;color:#dce7ff;font-size:12px;text-align:center;white-space:nowrap;max-width:95%;z-index:2}
 .overlay{position:absolute;inset:0;display:grid;place-items:center;background:#02061799;text-align:center;padding:20px;z-index:3}
-.overlay.hidden{display:none}.overlaybox{max-width:560px;background:#101b30;border:1px solid #3c4e70;border-radius:16px;padding:22px}
-.panel{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}.card{background:#0d1729;border:1px solid #263754;border-radius:14px;padding:14px}
-.controls{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.move{padding:10px;border-radius:10px;background:#14233a}.move b{display:block;margin-bottom:4px}
+.overlay.hidden{display:none}
+.overlaybox{max-width:560px;background:#101b30;border:1px solid #3c4e70;border-radius:16px;padding:22px}
+.panel{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}
+.card{background:#0d1729;border:1px solid #263754;border-radius:14px;padding:14px}
+.controls{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.move{padding:10px;border-radius:10px;background:#14233a}
+.move b{display:block;margin-bottom:4px}
 .log{font:12px ui-monospace,monospace;max-height:105px;overflow:auto;color:#b9c8e5}
-@media(max-width:700px){.panel{grid-template-columns:1fr}.stage{min-height:280px}.hint{white-space:normal;width:94%}}
+@media(max-width:700px){
+ .panel{grid-template-columns:1fr}
+ .stage{min-height:280px}
+ .hint{white-space:normal;width:94%}
+}
 </style>
 </head>
+
 <body>
-<header><div><h1>CURSED CLASH <span style="color:#a78bfa">/ AR</span></h1><small>Two-player real-life AR battle</small></div><div><button id="start">MULA KAMERA</button> <button id="reset" class="secondary">RESET</button></div></header>
+<header>
+ <div>
+  <h1>CURSED CLASH <span style="color:#a78bfa">/ AR</span></h1>
+  <small>Two-player real-life AR battle</small>
+ </div>
+ <div>
+  <button id="start">MULA KAMERA</button>
+  <button id="reset" class="secondary">RESET</button>
+ </div>
+</header>
+
 <main>
 <section class="stage">
- <video id="video" playsinline muted></video><canvas id="fx"></canvas>
+ <video id="video" playsinline muted></video>
+ <canvas id="fx"></canvas>
+
  <div class="hud">
-  <div class="player"><div class="name" style="color:#38bdf8">PLAYER 1 · BLUE</div><div><span id="hp1">100</span> HP</div><div class="hp"><div id="bar1" class="fill"></div></div><small id="state1">Menunggu pemain kiri…</small></div>
-  <div class="player right"><div class="name" style="color:#fb7185">PLAYER 2 · RED</div><div><span id="hp2">100</span> HP</div><div class="hp"><div id="bar2" class="fill"></div></div><small id="state2">Menunggu pemain kanan…</small></div>
+  <div class="player">
+   <div class="name" style="color:#38bdf8">PLAYER 1 · BLUE</div>
+   <div><span id="hp1">100</span> HP</div>
+   <div class="hp"><div id="bar1" class="fill"></div></div>
+   <small id="state1">Menunggu pemain kiri…</small>
+  </div>
+
+  <div class="player right">
+   <div class="name" style="color:#fb7185">PLAYER 2 · RED</div>
+   <div><span id="hp2">100</span> HP</div>
+   <div class="hp"><div id="bar2" class="fill"></div></div>
+   <small id="state2">Menunggu pemain kanan…</small>
+  </div>
  </div>
- <div class="hint" id="hint">Benarkan akses kamera. Berdiri bersebelahan dan tunjukkan tangan ke kamera.</div>
- <div class="overlay" id="overlay"><div class="overlaybox"><h2>CURSED CLASH</h2><p>Permainan AR ini menggunakan kamera untuk mengesan tangan. Pastikan kedua-dua pemain kelihatan dan ruang sekeliling selamat.</p><p class="muted">Tekan “MULA KAMERA” untuk bermula. Kamera hanya diproses dalam pelayar.</p></div></div>
+
+ <div class="hint" id="hint">
+  Benarkan akses kamera. Berdiri bersebelahan dan tunjukkan tangan ke kamera.
+ </div>
+
+ <div class="overlay" id="overlay">
+  <div class="overlaybox">
+   <h2>CURSED CLASH</h2>
+   <p>Permainan AR ini menggunakan kamera untuk mengesan tangan. Pastikan kedua-dua pemain kelihatan dan ruang sekeliling selamat.</p>
+   <p class="muted">Tekan “MULA KAMERA” untuk bermula. Kamera hanya diproses dalam pelayar.</p>
+  </div>
+ </div>
 </section>
+
 <section class="panel">
- <div class="card"><h3>Gerak isyarat kuasa</h3><div class="controls">
-  <div class="move"><b style="color:#38bdf8">☝ BLUE</b><small>Angkat telunjuk sahaja. Tolak tangan ke arah lawan untuk lepaskan.</small></div>
-  <div class="move"><b style="color:#fb7185">✌ RED</b><small>Angkat jari tengah sahaja. Tolak tangan ke arah lawan untuk lepaskan.</small></div>
-  <div class="move"><b style="color:#c084fc">✌ + rapat = PURPLE</b><small>Angkat telunjuk dan tengah, rapatkan hujungnya. Tolak tangan ke depan untuk lepaskan.</small></div>
-  <div class="move"><b style="color:#fbbf24">🤏 CURSED SPIRIT</b><small>Cubit ibu jari dan telunjuk. Gerakkan tangan ke arah lawan dan lepaskan cubitan.</small></div>
- </div></div>
- <div class="card"><h3>Peraturan & status</h3><p class="muted">Setiap serangan yang mengenai kawasan badan mengurangkan HP. Gerakkan badan ke kiri/kanan atau tunduk untuk mengelak. Pemain kiri kamera ialah P1; pemain kanan ialah P2.</p><p id="status">Status: belum dimulakan.</p><div class="log" id="log">Log permainan akan muncul di sini.</div></div>
+ <div class="card">
+  <h3>Gerak isyarat kuasa</h3>
+  <div class="controls">
+   <div class="move">
+    <b style="color:#38bdf8">☝ BLUE</b>
+    <small>Angkat telunjuk sahaja. Tolak tangan ke arah lawan untuk lepaskan.</small>
+   </div>
+   <div class="move">
+    <b style="color:#fb7185">✌ RED</b>
+    <small>Angkat jari tengah sahaja. Tolak tangan ke depan untuk lepaskan.</small>
+   </div>
+   <div class="move">
+    <b style="color:#c084fc">✌ + rapat = PURPLE</b>
+    <small>Angkat telunjuk dan tengah, rapatkan hujungnya. Tolak tangan ke depan untuk lepaskan.</small>
+   </div>
+   <div class="move">
+    <b style="color:#fbbf24">🤏 CURSED SPIRIT</b>
+    <small>Cubit ibu jari dan telunjuk. Gerakkan tangan ke arah lawan dan lepaskan cubitan.</small>
+   </div>
+  </div>
+ </div>
+
+ <div class="card">
+  <h3>Peraturan & status</h3>
+  <p class="muted">Setiap serangan yang mengenai kawasan badan mengurangkan HP. Gerakkan badan ke kiri/kanan atau tunduk untuk mengelak. Pemain kiri kamera ialah P1; pemain kanan ialah P2.</p>
+  <p id="status">Status: belum dimulakan.</p>
+  <div class="log" id="log">Log permainan akan muncul di sini.</div>
+ </div>
 </section>
-<p class="muted">Nota: Ini prototaip asas. Pengesanan dua pemain bergantung pada pencahayaan, jarak kamera dan tangan yang tidak terlindung. Gunakan Chrome/Edge melalui HTTPS (GitHub Pages menyokong HTTPS).</p>
+
+<p class="muted">
+Nota: Ini prototaip asas. Pengesanan dua pemain bergantung pada pencahayaan, jarak kamera dan tangan yang tidak terlindung. Gunakan Chrome/Edge melalui HTTPS (GitHub Pages menyokong HTTPS).
+</p>
 </main>
+
 <script type="module">
-import {FilesetResolver,HandLandmarker,PoseLandmarker,DrawingUtils} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
-const video=document.querySelector('#video'),canvas=document.querySelector('#fx'),ctx=canvas.getContext('2d');
-const startBtn=document.querySelector('#start'),resetBtn=document.querySelector('#reset');
-const overlay=document.querySelector('#overlay'),hint=document.querySelector('#hint'),status=document.querySelector('#status'),logEl=document.querySelector('#log');
-let hands,poses,running=false,lastVideoTime=-1,lastFrame=0,players=[{hp:100,gesture:'',lastX:null,lastY:null,lastGesture:'',charge:null,cooldown:0,pose:null},{hp:100,gesture:'',lastX:null,lastY:null,lastGesture:'',charge:null,cooldown:0,pose:null}],shots=[],particles=[],winner=null;
+import {
+ FilesetResolver,
+ HandLandmarker,
+ PoseLandmarker
+} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+
+const video=document.querySelector('#video');
+const canvas=document.querySelector('#fx');
+const ctx=canvas.getContext('2d');
+
+const startBtn=document.querySelector('#start');
+const resetBtn=document.querySelector('#reset');
+const overlay=document.querySelector('#overlay');
+const hint=document.querySelector('#hint');
+const status=document.querySelector('#status');
+const logEl=document.querySelector('#log');
+
+let hands,poses;
+let running=false;
+let lastVideoTime=-1;
+
+let players=[
+ {hp:100,gesture:'',lastX:null,lastY:null,lastGesture:'',charge:null,cooldown:0,pose:null},
+ {hp:100,gesture:'',lastX:null,lastY:null,lastGesture:'',charge:null,cooldown:0,pose:null}
+];
+
+let shots=[];
+let particles=[];
+let winner=null;
+
 const $=s=>document.querySelector(s);
-function log(t){logEl.textContent=new Date().toLocaleTimeString()+' · '+t+'\\n'+logEl.textContent.slice(0,700)}
-function setHP(){players.forEach((p,i)=>{$('#hp'+(i+1)).textContent=p.hp;$('#bar'+(i+1)).style.width=p.hp+'%'})}
-function reset(){players.forEach(p=>{p.hp=100;p.lastX=p.lastY=null;p.lastGesture='';p.charge=null;p.cooldown=0});shots=[];particles=[];winner=null;setHP();$('#state1').textContent='Menunggu pemain kiri…';$('#state2').textContent='Menunggu pemain kanan…';status.textContent='Status: perlawanan baharu.';log('HP dipulihkan.')}
-function resize(){const r=canvas.getBoundingClientRect(),d=window.devicePixelRatio||1;canvas.width=r.width*d;canvas.height=r.height*d;ctx.setTransform(d,0,0,d,0,0)}
-window.addEventListener('resize',resize);resize();
-function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
-function fingerUp(lm,tip,pip){return lm[tip].y<lm[pip].y-.025}
+
+function log(t){
+ logEl.textContent=new Date().toLocaleTimeString()+' · '+t+'\n'+logEl.textContent.slice(0,700);
+}
+
+function setHP(){
+ players.forEach((p,i)=>{
+  $('#hp'+(i+1)).textContent=p.hp;
+  $('#bar'+(i+1)).style.width=p.hp+'%';
+ });
+}
+
+function reset(){
+ players.forEach(p=>{
+  p.hp=100;
+  p.lastX=null;
+  p.lastY=null;
+  p.lastGesture='';
+  p.charge=null;
+  p.cooldown=0;
+ });
+ shots=[];
+ particles=[];
+ winner=null;
+ setHP();
+
+ $('#state1').textContent='Menunggu pemain kiri…';
+ $('#state2').textContent='Menunggu pemain kanan…';
+
+ status.textContent='Status: perlawanan baharu.';
+ hint.textContent='P1 di kiri · P2 di kanan.';
+ log('HP dipulihkan.');
+}
+
+function resize(){
+ const r=canvas.getBoundingClientRect();
+ const d=window.devicePixelRatio||1;
+ canvas.width=r.width*d;
+ canvas.height=r.height*d;
+ ctx.setTransform(d,0,0,d,0,0);
+}
+
+window.addEventListener('resize',resize);
+resize();
+
+function dist(a,b){
+ return Math.hypot(a.x-b.x,a.y-b.y);
+}
+
+function fingerUp(lm,tip,pip){
+ return lm[tip].y<lm[pip].y-.025;
+}
+
 function classify(lm){
- const index=fingerUp(lm,8,6),middle=fingerUp(lm,12,10),ring=fingerUp(lm,16,14),pinky=fingerUp(lm,20,18);
+ const index=fingerUp(lm,8,6);
+ const middle=fingerUp(lm,12,10);
+ const ring=fingerUp(lm,16,14);
+ const pinky=fingerUp(lm,20,18);
+
  const pinch=dist(lm[4],lm[8])<.055;
+
  if(pinch)return 'GETO';
- if(index&&middle&&dist(lm[8],lm[12])<.085)return 'PURPLE';
- if(index&&!middle&&!ring&&!pinky)return 'BLUE';
- if(middle&&!index&&!ring&&!pinky)return 'RED';
+
+ if(index&&middle&&dist(lm[8],lm[12])<.085)
+  return 'PURPLE';
+
+ if(index&&!middle&&!ring&&!pinky)
+  return 'BLUE';
+
+ if(middle&&!index&&!ring&&!pinky)
+  return 'RED';
+
  return 'READY';
 }
+
 function spawnShot(owner,kind,x,y,dx,dy){
- const damage={BLUE:12,RED:16,PURPLE:38,GETO:22}[kind];
- shots.push({owner,kind,x,y,vx:dx*0.012,vy:dy*0.012,life:110,damage,r:kind==='PURPLE'?25:kind==='GETO'?19:13});
+ const damage={
+  BLUE:12,
+  RED:16,
+  PURPLE:38,
+  GETO:22
+ }[kind];
+
+ shots.push({
+  owner,
+  kind,
+  x,
+  y,
+  vx:dx*0.012,
+  vy:dy*0.012,
+  life:110,
+  damage,
+  r:kind==='PURPLE'?25:kind==='GETO'?19:13
+ });
+
  log('P'+(owner+1)+' melancarkan '+kind);
 }
-function burst(x,y,color){for(let i=0;i<16;i++)particles.push({x,y,vx:(Math.random()-.5)*7,vy:(Math.random()-.5)*7,life:28,color})}
+
+function burst(x,y,color){
+ for(let i=0;i<16;i++){
+  particles.push({
+   x,y,
+   vx:(Math.random()-.5)*7,
+   vy:(Math.random()-.5)*7,
+   life:28,
+   color
+  });
+ }
+}
+
 function processHands(result,now){
- const detected=(result.landmarks||[]).map((lm,i)=>({lm,score:result.handedness?.[i]?.[0]?.score||0,cx:lm[0].x,cy:lm[0].y})).sort((a,b)=>a.cx-b.cx);
- const slots=[null,null];for(const h of detected){const displayX=1-h.cx;const slot=displayX<.5?0:1;if(!slots[slot]||h.score>slots[slot].score)slots[slot]=h}
+ const detected=(result.landmarks||[])
+ .map((lm,i)=>({
+  lm,
+  score:result.handedness?.[i]?.[0]?.score||0,
+  cx:lm[0].x,
+  cy:lm[0].y
+ }))
+ .sort((a,b)=>a.cx-b.cx);
+
+ const slots=[null,null];
+
+ for(const h of detected){
+  const displayX=1-h.cx;
+  const slot=displayX<.5?0:1;
+
+  if(!slots[slot]||h.score>slots[slot].score)
+   slots[slot]=h;
+ }
+
  slots.forEach((h,i)=>{
-  const p=players[i];if(!h){p.gesture='';return}
-  const lm=h.lm,g=classify(lm),w=lm[0],tip=lm[8];
-  p.gesture=g;
-  const dx=p.lastX==null?0:tip.x-p.lastX,dy=p.lastY==null?0:tip.y-p.lastY;
-  const forward=(i===0?dx<-.045:dx>.045);
-  const release=(p.lastGesture==='GETO'&&g!=='GETO')||(['BLUE','RED','PURPLE'].includes(p.lastGesture)&&g==='READY'&&Math.abs(dx)>.025);
-  if(g==='GETO'&&p.lastGesture!=='GETO')p.charge='GETO';
-  if(g==='PURPLE'&&p.lastGesture!=='PURPLE')p.charge='PURPLE';
-  if(['BLUE','RED'].includes(g)&&p.lastGesture!==g)p.charge=g;
-  if((release||((['BLUE','RED','PURPLE'].includes(g))&&forward))&&p.cooldown<now){
-    const kind=p.charge||(['BLUE','RED','PURPLE'].includes(g)?g:null);
-    if(kind){const direction=i===0?1:-1;spawnShot(i,kind,1-w.x,w.y,direction,0);p.cooldown=now+850;p.charge=null}
+  const p=players[i];
+
+  if(!h){
+   p.gesture='';
+   return;
   }
-  p.lastX=displayTipX;p.lastY=tip.y;p.lastGesture=g;
+
+  const lm=h.lm;
+  const g=classify(lm);
+  const wrist=lm[0];
+  const tip=lm[8];
+
+  p.gesture=g;
+
+  const dx=p.lastX==null?0:tip.x-p.lastX;
+  const dy=p.lastY==null?0:tip.y-p.lastY;
+
+  const forward=(i===0?dx<-.045:dx>.045);
+
+  const release=
+   (p.lastGesture==='GETO'&&g!=='GETO')||
+   (['BLUE','RED','PURPLE'].includes(p.lastGesture)&&g==='READY'&&Math.abs(dx)>.025);
+
+  if(g==='GETO'&&p.lastGesture!=='GETO')
+   p.charge='GETO';
+
+  if(g==='PURPLE'&&p.lastGesture!=='PURPLE')
+   p.charge='PURPLE';
+
+  if(['BLUE','RED'].includes(g)&&p.lastGesture!==g)
+   p.charge=g;
+
+  if((release||(['BLUE','RED','PURPLE'].includes(g)&&forward))&&p.cooldown<now){
+   const kind=p.charge||(['BLUE','RED','PURPLE'].includes(g)?g:null);
+
+   if(kind){
+    const direction=i===0?1:-1;
+    spawnShot(i,kind,1-wrist.x,wrist.y,direction,0);
+    p.cooldown=now+850;
+    p.charge=null;
+   }
+  }
+
+  p.lastX=tip.x;
+  p.lastY=tip.y;
+  p.lastGesture=g;
+
   $('#state'+(i+1)).textContent='Gerak isyarat: '+g;
  });
 }
+
 function processPoses(result){
- const found=(result.landmarks||[]).map(lm=>({x:lm[0].x,y:lm[0].y,lm})).sort((a,b)=>a.x-b.x);
+ const found=(result.landmarks||[])
+ .map(lm=>{
+  const visible=lm.filter(pt=>(pt.visibility??1)>.35);
+  const xs=visible.map(pt=>pt.x);
+  const ys=visible.map(pt=>pt.y);
+
+  const shoulderMid=(lm[11]&&lm[12])?
+   {x:(lm[11].x+lm[12].x)/2,y:(lm[11].y+lm[12].y)/2}:lm[0];
+
+  const hipMid=(lm[23]&&lm[24])?
+   {x:(lm[23].x+lm[24].x)/2,y:(lm[23].y+lm[24].y)/2}:shoulderMid;
+
+  return {
+   x:(shoulderMid.x+hipMid.x)/2,
+   y:(shoulderMid.y+hipMid.y)/2,
+   top:Math.min(...ys),
+   bottom:Math.max(...ys),
+   lm
+  };
+ })
+ .sort((a,b)=>a.x-b.x);
+
  players.forEach((p,i)=>p.pose=found[i]||null);
 }
+
 function draw(now){
- const w=canvas.clientWidth,h=canvas.clientHeight;ctx.clearRect(0,0,w,h);
- // Visual AR hand auras
- players.forEach((p,i)=>{if(!p.pose)return;const x=p.pose.x*w,y=p.pose.y*h;const color=i===0?'#38bdf8':'#fb5365';ctx.save();ctx.globalAlpha=.18;ctx.strokeStyle=color;ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(x,y,48,Math.max(65,(p.pose.bottom-p.pose.top)*h*.55),0,0,Math.PI*2);ctx.stroke();ctx.restore()});
+ const w=canvas.clientWidth;
+ const h=canvas.clientHeight;
+
+ ctx.clearRect(0,0,w,h);
+
+ players.forEach((p,i)=>{
+  if(!p.pose)return;
+
+  const x=(1-p.pose.x)*w;
+  const y=p.pose.y*h;
+  const color=i===0?'#38bdf8':'#fb5365';
+
+  ctx.save();
+  ctx.globalAlpha=.18;
+  ctx.strokeStyle=color;
+  ctx.lineWidth=4;
+  ctx.beginPath();
+  ctx.ellipse(
+   x,y,
+   48,
+   Math.max(65,(p.pose.bottom-p.pose.top)*h*.55),
+   0,0,Math.PI*2
+  );
+  ctx.stroke();
+  ctx.restore();
+ });
+
  shots=shots.filter(s=>s.life-->0&&s.x>-.1&&s.x<1.1);
+
  for(const s of shots){
-  s.x+=s.vx;s.y+=s.vy;const target=1-s.owner,px=target===0?.25:.75,py=.52;
+  s.x+=s.vx;
+  s.y+=s.vy;
+
+  const target=1-s.owner;
+  const px=target===0?.25:.75;
+  const py=.52;
+
   const hit=Math.abs(s.x-px)<.085&&Math.abs(s.y-py)<.30;
-  const color=s.kind==='BLUE'?'#38bdf8':s.kind==='RED'?'#fb5365':s.kind==='PURPLE'?'#c084fc':'#fbbf24';
-  const X=s.x*w,Y=s.y*h, pulse=1+Math.sin(now/55)*.12;
+
+  const color=
+   s.kind==='BLUE'?'#38bdf8':
+   s.kind==='RED'?'#fb5365':
+   s.kind==='PURPLE'?'#c084fc':'#fbbf24';
+
+  const X=s.x*w;
+  const Y=s.y*h;
+  const pulse=1+Math.sin(now/55)*.12;
+
   ctx.save();
   ctx.globalCompositeOperation='lighter';
-  // Aura and central energy core
+
   const radius=s.r*(s.kind==='PURPLE'?3.6:s.kind==='GETO'?2.9:2.7)*pulse;
+
   const grad=ctx.createRadialGradient(X,Y,1,X,Y,radius);
-  grad.addColorStop(0,'#ffffff');grad.addColorStop(.13,color);grad.addColorStop(.48,color+'88');grad.addColorStop(1,'transparent');
-  ctx.fillStyle=grad;ctx.beginPath();ctx.arc(X,Y,radius,0,Math.PI*2);ctx.fill();
+  grad.addColorStop(0,'#ffffff');
+  grad.addColorStop(.13,color);
+  grad.addColorStop(.48,color+'88');
+  grad.addColorStop(1,'transparent');
+
+  ctx.fillStyle=grad;
+  ctx.beginPath();
+  ctx.arc(X,Y,radius,0,Math.PI*2);
+  ctx.fill();
 
   if(s.kind==='BLUE'){
-    // Blue: layered attraction rings and rotating arcs
-    for(let k=0;k<3;k++){
-      ctx.strokeStyle=k===0?'#e0f7ff':'#38bdf8';ctx.globalAlpha=.9-k*.2;ctx.lineWidth=2.5-k*.4;
-      ctx.beginPath();ctx.ellipse(X,Y,s.r*(1.15+k*.48)*pulse,s.r*(.7+k*.28),now/240+k,0,Math.PI*2);ctx.stroke();
-    }
-    for(let k=0;k<8;k++){const a=now/180+k*Math.PI/4;ctx.fillStyle='#dff8ff';ctx.beginPath();ctx.arc(X+Math.cos(a)*s.r*1.65,Y+Math.sin(a)*s.r*1.2,2.5,0,Math.PI*2);ctx.fill()}
+   for(let k=0;k<3;k++){
+    ctx.strokeStyle=k===0?'#e0f7ff':'#38bdf8';
+    ctx.globalAlpha=.9-k*.2;
+    ctx.lineWidth=2.5-k*.4;
+    ctx.beginPath();
+    ctx.ellipse(
+     X,Y,
+     s.r*(1.15+k*.48)*pulse,
+     s.r*(.7+k*.28),
+     now/240+k,0,Math.PI*2
+    );
+    ctx.stroke();
+   }
+
+   for(let k=0;k<8;k++){
+    const a=now/180+k*Math.PI/4;
+    ctx.fillStyle='#dff8ff';
+    ctx.beginPath();
+    ctx.arc(
+     X+Math.cos(a)*s.r*1.65,
+     Y+Math.sin(a)*s.r*1.2,
+     2.5,0,Math.PI*2
+    );
+    ctx.fill();
+   }
+
   }else if(s.kind==='RED'){
-    // Red: explosive crimson corona and sharp rays
-    for(let k=0;k<12;k++){const a=k*Math.PI/6+now/450;const r1=s.r*.75,r2=s.r*(2.1+Math.sin(now/70+k)*.25);ctx.strokeStyle=k%2?'#fb5365':'#ffd0d6';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(X+Math.cos(a)*r1,Y+Math.sin(a)*r1);ctx.lineTo(X+Math.cos(a)*r2,Y+Math.sin(a)*r2);ctx.stroke()}
-    ctx.strokeStyle='#ffb4bd';ctx.lineWidth=3;ctx.beginPath();ctx.arc(X,Y,s.r*1.25*pulse,0,Math.PI*2);ctx.stroke();
+
+   for(let k=0;k<12;k++){
+    const a=k*Math.PI/6+now/450;
+    const r1=s.r*.75;
+    const r2=s.r*(2.1+Math.sin(now/70+k)*.25);
+
+    ctx.strokeStyle=k%2?'#fb5365':'#ffd0d6';
+    ctx.lineWidth=2;
+    ctx.beginPath();
+    ctx.moveTo(X+Math.cos(a)*r1,Y+Math.sin(a)*r1);
+    ctx.lineTo(X+Math.cos(a)*r2,Y+Math.sin(a)*r2);
+    ctx.stroke();
+   }
+
+   ctx.strokeStyle='#ffb4bd';
+   ctx.lineWidth=3;
+   ctx.beginPath();
+   ctx.arc(X,Y,s.r*1.25*pulse,0,Math.PI*2);
+   ctx.stroke();
+
   }else if(s.kind==='PURPLE'){
-    // Hollow Purple: violet-black core, nested rings and orbiting sparks
-    const core=ctx.createRadialGradient(X-s.r*.25,Y-s.r*.25,1,X,Y,s.r*1.45);
-    core.addColorStop(0,'#fff');core.addColorStop(.18,'#e9d5ff');core.addColorStop(.48,'#a855f7');core.addColorStop(.78,'#581c87');core.addColorStop(1,'#16051f');
-    ctx.fillStyle=core;ctx.beginPath();ctx.arc(X,Y,s.r*1.45*pulse,0,Math.PI*2);ctx.fill();
-    for(let k=0;k<3;k++){ctx.strokeStyle=k===1?'#fff':'#d8b4fe';ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(X,Y,s.r*(1.65+k*.48),s.r*(.72+k*.24),now/300+k*.8,0,Math.PI*2);ctx.stroke()}
-    for(let k=0;k<10;k++){const a=now/150+k*Math.PI/5;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(X+Math.cos(a)*s.r*2.1,Y+Math.sin(a)*s.r*1.4,2.2,0,Math.PI*2);ctx.fill()}
+
+   const core=ctx.createRadialGradient(
+    X-s.r*.25,Y-s.r*.25,1,
+    X,Y,s.r*1.45
+   );
+
+   core.addColorStop(0,'#fff');
+   core.addColorStop(.18,'#e9d5ff');
+   core.addColorStop(.48,'#a855f7');
+   core.addColorStop(.78,'#581c87');
+   core.addColorStop(1,'#16051f');
+
+   ctx.fillStyle=core;
+   ctx.beginPath();
+   ctx.arc(X,Y,s.r*1.45*pulse,0,Math.PI*2);
+   ctx.fill();
+
+   for(let k=0;k<3;k++){
+    ctx.strokeStyle=k===1?'#fff':'#d8b4fe';
+    ctx.lineWidth=2.5;
+    ctx.beginPath();
+    ctx.ellipse(
+     X,Y,
+     s.r*(1.65+k*.48),
+     s.r*(.72+k*.24),
+     now/300+k*.8,0,Math.PI*2
+    );
+    ctx.stroke();
+   }
+
+   for(let k=0;k<10;k++){
+    const a=now/150+k*Math.PI/5;
+    ctx.fillStyle='#fff';
+    ctx.beginPath();
+    ctx.arc(
+     X+Math.cos(a)*s.r*2.1,
+     Y+Math.sin(a)*s.r*1.4,
+     2.2,0,Math.PI*2
+    );
+    ctx.fill();
+   }
+
   }else{
-    // Cursed spirit: spectral eye and writhing tendrils
-    ctx.fillStyle='#3b174f';ctx.beginPath();ctx.ellipse(X,Y,s.r*1.35,s.r*1.05,Math.sin(now/180)*.3,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle='#fef08a';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(X,Y,s.r*.55,s.r*.2,0,0,Math.PI*2);ctx.stroke();
-    ctx.fillStyle='#fff7b2';ctx.beginPath();ctx.arc(X,Y,s.r*.16,0,Math.PI*2);ctx.fill();
-    for(let k=0;k<5;k++){const a=now/220+k*Math.PI*2/5;ctx.strokeStyle='#c084fc';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(X+Math.cos(a)*s.r*.8,Y+Math.sin(a)*s.r*.8);ctx.quadraticCurveTo(X+Math.cos(a+1)*s.r*2,Y+Math.sin(a+1)*s.r*2,X+Math.cos(a)*s.r*2.4,Y+Math.sin(a)*s.r*2.4);ctx.stroke()}
+
+   ctx.fillStyle='#3b174f';
+   ctx.beginPath();
+   ctx.ellipse(
+    X,Y,s.r*1.35,s.r*1.05,
+    Math.sin(now/180)*.3,0,Math.PI*2
+   );
+   ctx.fill();
+
+   ctx.strokeStyle='#fef08a';
+   ctx.lineWidth=2;
+   ctx.beginPath();
+   ctx.ellipse(X,Y,s.r*.55,s.r*.2,0,0,Math.PI*2);
+   ctx.stroke();
+
+   ctx.fillStyle='#fff7b2';
+   ctx.beginPath();
+   ctx.arc(X,Y,s.r*.16,0,Math.PI*2);
+   ctx.fill();
+
+   for(let k=0;k<5;k++){
+    const a=now/220+k*Math.PI*2/5;
+    ctx.strokeStyle='#c084fc';
+    ctx.lineWidth=3;
+    ctx.beginPath();
+    ctx.moveTo(
+     X+Math.cos(a)*s.r*.8,
+     Y+Math.sin(a)*s.r*.8
+    );
+    ctx.quadraticCurveTo(
+     X+Math.cos(a+1)*s.r*2,
+     Y+Math.sin(a+1)*s.r*2,
+     X+Math.cos(a)*s.r*2.4,
+     Y+Math.sin(a)*s.r*2.4
+    );
+    ctx.stroke();
+   }
   }
+
   ctx.restore();
-  if(hit&&players[target].hp>0){players[target].hp=Math.max(0,players[target].hp-s.damage);setHP();burst(X,Y,color);s.life=0;log('P'+(target+1)+' terkena '+s.kind+' (-'+s.damage+' HP)');}
+
+  if(hit&&players[target].hp>0){
+   players[target].hp=Math.max(0,players[target].hp-s.damage);
+   setHP();
+   burst(X,Y,color);
+   s.life=0;
+
+   log('P'+(target+1)+' terkena '+s.kind+' (-'+s.damage+' HP)');
+  }
  }
- particles=particles.filter(p=>p.life-->0);particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;ctx.globalAlpha=p.life/28;ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x*w,p.y*h,3,0,Math.PI*2);ctx.fill()});ctx.globalAlpha=1;
- if(!winner){const dead=players.findIndex(p=>p.hp<=0);if(dead!==-1){winner=1-dead;status.textContent='PLAYER '+(winner+1)+' MENANG!';hint.textContent='PLAYER '+(winner+1)+' MENANG! Tekan RESET untuk bermain semula.';log('P'+(winner+1)+' menang!')}}
+
+ particles=particles.filter(p=>p.life-->0);
+
+ particles.forEach(p=>{
+  p.x+=p.vx;
+  p.y+=p.vy;
+  ctx.globalAlpha=p.life/28;
+  ctx.fillStyle=p.color;
+  ctx.beginPath();
+  ctx.arc(p.x*w,p.y*h,3,0,Math.PI*2);
+  ctx.fill();
+ });
+
+ ctx.globalAlpha=1;
+
+ if(!winner){
+  const dead=players.findIndex(p=>p.hp<=0);
+
+  if(dead!==-1){
+   winner=1-dead;
+   status.textContent='PLAYER '+(winner+1)+' MENANG!';
+   hint.textContent='PLAYER '+(winner+1)+' MENANG! Tekan RESET untuk bermain semula.';
+   log('P'+(winner+1)+' menang!');
+  }
+ }
 }
+
 async function init(){
- startBtn.disabled=true;startBtn.textContent='MEMUATKAN…';
+ startBtn.disabled=true;
+ startBtn.textContent='MEMUATKAN…';
+
  try{
-  const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false});
-  video.srcObject=stream;await video.play();
-  const vision=await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
-  hands=await HandLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:'GPU'},runningMode:'VIDEO',numHands:2});
-  poses=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:'GPU'},runningMode:'VIDEO',numPoses:2});
-  running=true;overlay.classList.add('hidden');hint.textContent='P1 di kiri · P2 di kanan · Pastikan badan kelihatan untuk pengesanan sasaran.';status.textContent='Status: kamera aktif. Berdiri dalam bingkai.';startBtn.textContent='KAMERA AKTIF';log('Kamera dan model AI sedia.');requestAnimationFrame(loop);
- }catch(e){console.error(e);status.textContent='Ralat: '+e.message;hint.textContent='Kamera/model gagal dimulakan. Benarkan kamera dan gunakan HTTPS.';startBtn.disabled=false;startBtn.textContent='CUBA LAGI'}
+  if(!navigator.mediaDevices?.getUserMedia){
+   throw new Error('Kamera memerlukan HTTPS atau localhost.');
+  }
+
+  const stream=await navigator.mediaDevices.getUserMedia({
+   video:{
+    facingMode:'user',
+    width:{ideal:1280},
+    height:{ideal:720}
+   },
+   audio:false
+  });
+
+  video.srcObject=stream;
+  await video.play();
+
+  const vision=await FilesetResolver.forVisionTasks(
+   'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
+  );
+
+  const handOptions={
+   baseOptions:{
+    modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'
+   },
+   runningMode:'VIDEO',
+   numHands:2
+  };
+
+  const poseOptions={
+   baseOptions:{
+    modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'
+   },
+   runningMode:'VIDEO',
+   numPoses:2
+  };
+
+  try{
+   hands=await HandLandmarker.createFromOptions(vision,{
+    ...handOptions,
+    baseOptions:{
+     ...handOptions.baseOptions,
+     delegate:'GPU'
+    }
+   });
+
+   poses=await PoseLandmarker.createFromOptions(vision,{
+    ...poseOptions,
+    baseOptions:{
+     ...poseOptions.baseOptions,
+     delegate:'GPU'
+    }
+   });
+
+  }catch(gpuError){
+   console.warn('GPU tidak tersedia, cuba CPU:',gpuError);
+
+   hands=await HandLandmarker.createFromOptions(vision,handOptions);
+   poses=await PoseLandmarker.createFromOptions(vision,poseOptions);
+  }
+
+  running=true;
+  overlay.classList.add('hidden');
+
+  hint.textContent='P1 di kiri · P2 di kanan · Pastikan badan kelihatan untuk pengesanan sasaran.';
+  status.textContent='Status: kamera aktif. Berdiri dalam bingkai.';
+  startBtn.textContent='KAMERA AKTIF';
+
+  log('Kamera dan model AI sedia.');
+  requestAnimationFrame(loop);
+
+ }catch(e){
+  console.error(e);
+
+  status.textContent='Ralat: '+e.message;
+  hint.textContent='Kamera/model gagal dimulakan. Benarkan kamera dan gunakan HTTPS.';
+
+  startBtn.disabled=false;
+  startBtn.textContent='CUBA LAGI';
+ }
 }
+
 function loop(now){
  if(!running)return;
+
  if(video.currentTime!==lastVideoTime){
   lastVideoTime=video.currentTime;
-  try{const hr=hands.detectForVideo(video,now);processHands(hr,now);const pr=poses.detectForVideo(video,now);processPoses(pr)}catch(e){console.warn(e)}
+
+  try{
+   const hr=hands.detectForVideo(video,now);
+   processHands(hr,now);
+
+   const pr=poses.detectForVideo(video,now);
+   processPoses(pr);
+
+  }catch(e){
+   console.warn(e);
+  }
  }
- draw(now);requestAnimationFrame(loop);
+
+ draw(now);
+ requestAnimationFrame(loop);
 }
-startBtn.addEventListener('click',init);resetBtn.addEventListener('click',reset);
+
+startBtn.addEventListener('click',init);
+resetBtn.addEventListener('click',reset);
 </script>
-</body></html>
+</body>
+</html>
