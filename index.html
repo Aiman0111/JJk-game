@@ -3,24 +3,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CURSED CLASH AR - FLICK TRAINING UPDATE</title>
+<title>CURSED CLASH AR</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#05050b;color:white;font-family:Arial;overflow:hidden}
-#game{position:relative;width:100vw;height:100vh;overflow:hidden;background:#05050b}
+#game{position:relative;width:100vw;height:100vh;overflow:hidden}
 #video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);z-index:1}
 #threeCanvas,#debugCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #threeCanvas{z-index:3}
 #debugCanvas{z-index:4;transform:scaleX(-1)}
 #topbar{position:absolute;z-index:10;top:12px;left:0;width:100%;display:flex;justify-content:space-around;gap:10px;padding:0 10px}
-.player{width:44%;max-width:330px;background:#080814dd;border:1px solid #8c77b8;border-radius:12px;padding:10px;backdrop-filter:blur(8px)}
-.player h3{margin:0 0 7px;font-size:14px;letter-spacing:2px}
+.player{width:44%;max-width:330px;background:#080814dd;border:1px solid #8c77b8;border-radius:12px;padding:10px}
+.player h3{margin:0 0 7px;font-size:14px}
 .hpbg{height:13px;background:#333;border-radius:20px;overflow:hidden}
 .hp{height:100%;width:100%;background:#20ef8b;transition:width .2s}
 .hptext{font-size:11px;margin-top:5px}
-#status{position:absolute;z-index:12;top:105px;left:50%;transform:translateX(-50%);background:#05050bd9;border:1px solid #74649b;padding:8px 12px;border-radius:8px;font-size:11px;text-align:center;max-width:96%;white-space:nowrap}
+#status{position:absolute;z-index:12;top:105px;left:50%;transform:translateX(-50%);background:#05050bd9;border:1px solid #74649b;padding:8px 12px;border-radius:8px;font-size:11px;text-align:center;max-width:96%}
 #help{position:absolute;z-index:10;bottom:15px;left:10px;background:#05050bdc;border:1px solid #51436d;padding:10px;border-radius:9px;font-size:11px;line-height:1.7}
-#message{position:absolute;z-index:20;top:43%;left:50%;transform:translate(-50%,-50%);font-size:clamp(28px,6vw,65px);font-weight:900;text-align:center;letter-spacing:3px;text-shadow:0 0 20px #a45cff;pointer-events:none}
+#message{position:absolute;z-index:20;top:43%;left:50%;transform:translate(-50%,-50%);font-size:clamp(28px,6vw,65px);font-weight:900;text-align:center;text-shadow:0 0 20px #a45cff;pointer-events:none}
 #loading{position:absolute;z-index:100;inset:0;background:radial-gradient(ellipse at center,#21143b,#05050b 75%);display:flex;align-items:center;justify-content:center;padding:20px;text-align:center}
 #loadingBox{width:min(480px,100%);background:#100d20;border:1px solid #9671cf;border-radius:20px;padding:26px;box-shadow:0 0 45px #773bca55}
 #loading h1{font-size:clamp(27px,7vw,42px);color:#d0aaff;margin:5px 0 10px}
@@ -28,16 +29,17 @@ body{margin:0;background:#05050b;color:white;font-family:Arial;overflow:hidden}
 #loadingText{min-height:35px}
 #startBtn{width:100%;padding:16px;margin-top:12px;border:1px solid #e2ceff;border-radius:12px;background:linear-gradient(90deg,#5421bb,#a333e9);color:white;font-size:17px;font-weight:bold;cursor:pointer}
 #startBtn:disabled{opacity:.5}
-#resetBtn{position:absolute;z-index:30;bottom:15px;right:12px;padding:11px 15px;background:#151020;color:white;border:1px solid #9874c8;border-radius:9px}
-#practiceBtn{position:absolute;z-index:30;right:12px;bottom:62px;padding:11px 15px;background:#21143b;color:white;border:1px solid #b58cff;border-radius:9px}
-#practice{display:none;position:absolute;z-index:40;inset:12% 5%;overflow:auto;background:#080814ed;border:1px solid #a77aff;border-radius:18px;padding:18px;backdrop-filter:blur(12px);text-align:center}
-#practice h2{color:#d8b8ff;margin:4px 0 8px}
-#practice p{font-size:13px;line-height:1.5}
+#resetBtn,#practiceBtn{position:absolute;z-index:30;right:12px;padding:11px 15px;background:#21143b;color:white;border:1px solid #b58cff;border-radius:9px}
+#resetBtn{bottom:15px}
+#practiceBtn{bottom:62px}
+#practice{display:none;position:absolute;z-index:40;inset:12% 5%;overflow:auto;background:#080814ed;border:1px solid #a77aff;border-radius:18px;padding:18px;text-align:center}
+#practice h2{color:#d8b8ff}
 .practiceGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}
 .practiceCard{background:#171329;border:1px solid #51436d;border-radius:12px;padding:12px;font-size:13px}
 .practiceCard b{display:block;font-size:16px;margin-bottom:5px}
 #practiceResult{font-size:20px;font-weight:bold;color:#8effd0;min-height:28px}
 #closePractice{padding:12px 20px;border:0;border-radius:10px;background:#7136c9;color:white;font-weight:bold}
+.small{font-size:10px!important;color:#aaa!important}
 @media(max-width:600px){
  #help{font-size:9px;bottom:8px;max-width:62%}
  .player{padding:7px}
@@ -45,11 +47,12 @@ body{margin:0;background:#05050b;color:white;font-family:Arial;overflow:hidden}
  #status{top:94px;font-size:9px}
  .practiceGrid{grid-template-columns:1fr}
 }
-.small{font-size:10px!important;color:#aaa!important}
 </style>
 </head>
+
 <body>
 <div id="game">
+
 <video id="video" autoplay muted playsinline></video>
 <canvas id="threeCanvas"></canvas>
 <canvas id="debugCanvas"></canvas>
@@ -61,6 +64,7 @@ body{margin:0;background:#05050b;color:white;font-family:Arial;overflow:hidden}
   <div id="hptext1" class="hptext">500 / 500 HP</div>
   <div id="move1" class="hptext">Menunggu pemain...</div>
  </div>
+
  <div class="player">
   <h3>PLAYER 2</h3>
   <div class="hpbg"><div id="hp2" class="hp"></div></div>
@@ -77,7 +81,7 @@ body{margin:0;background:#05050b;color:white;font-family:Arial;overflow:hidden}
  🖕 Jari tengah sahaja = RED<br>
  ✌ Dua jari = HOLLOW PURPLE<br>
  🤏 Cubit ibu jari + telunjuk = GETO<br>
- <span class="small">Buat isyarat, kemudian jentik tangan untuk melepaskan kuasa.</span>
+ <span class="small">Buat isyarat, kemudian jentik tangan.</span>
 </div>
 
 <button id="practiceBtn">LATIHAN JARI</button>
@@ -85,15 +89,17 @@ body{margin:0;background:#05050b;color:white;font-family:Arial;overflow:hidden}
 
 <div id="practice">
  <h2>RUANGAN LATIHAN KUASA</h2>
- <p>Halakan tangan ke kamera. Cuba setiap isyarat dan jentik tangan dengan pantas untuk menguji letupan.</p>
+ <p>Cuba setiap isyarat dan jentik tangan dengan pantas.</p>
+
  <div class="practiceGrid">
   <div class="practiceCard"><b>☝ BLUE</b>Telunjuk sahaja</div>
   <div class="practiceCard"><b>🖕 RED</b>Jari tengah sahaja</div>
   <div class="practiceCard"><b>✌ HOLLOW PURPLE</b>Telunjuk + jari tengah</div>
   <div class="practiceCard"><b>🤏 GETO</b>Rapatkan ibu jari dan telunjuk</div>
  </div>
+
  <div id="practiceResult">MENUNGGU TANGAN...</div>
- <p class="small">Mod latihan tidak mengurangkan HP. Jentikan dikesan melalui pergerakan pantas tangan.</p>
+ <p class="small">Mod latihan tidak mengurangkan HP.</p>
  <button id="closePractice">KEMBALI KE PERMAINAN</button>
 </div>
 
@@ -102,23 +108,21 @@ body{margin:0;background:#05050b;color:white;font-family:Arial;overflow:hidden}
   <h1>CURSED CLASH AR</h1>
   <p>REALISTIC 3D CURSED ENERGY BATTLE</p>
   <p id="loadingText">Pastikan dua pemain berada di hadapan kamera.</p>
-  <button id="startBtn">MULA PERMAINAN</button>
-  <p class="small">Memerlukan internet, kamera dan pelayar yang menyokong WebGL.</p>
+  <button id="startBtn" type="button">MULA PERMAINAN</button>
+  <p class="small">Memerlukan internet, kamera dan pelayar WebGL.</p>
  </div>
 </div>
+
 </div>
 
 <script type="module">
-import * as THREE from
-"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 import {
  FilesetResolver,
  PoseLandmarker,
  HandLandmarker
-} from
-"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
 
-/* ASAS PERMAINAN */
 const video=document.getElementById("video");
 const statusEl=document.getElementById("status");
 const loading=document.getElementById("loading");
@@ -127,11 +131,9 @@ const startBtn=document.getElementById("startBtn");
 const message=document.getElementById("message");
 const debugCanvas=document.getElementById("debugCanvas");
 const ctx=debugCanvas.getContext("2d");
+
 const MAX_HP=500;
 let practiceMode=false;
-const practicePanel=document.getElementById("practice");
-const practiceResult=document.getElementById("practiceResult");
-
 let poseModel=null;
 let handModel=null;
 let running=false;
@@ -140,6 +142,9 @@ let lastDetectTime=0;
 let poseCount=0;
 let handCount=0;
 
+const practicePanel=document.getElementById("practice");
+const practiceResult=document.getElementById("practiceResult");
+
 const players=[
  {hp:MAX_HP,pose:null,hand:null,gesture:"",lastAttack:0,lastWrist:null,x:.25,y:.5},
  {hp:MAX_HP,pose:null,hand:null,gesture:"",lastAttack:0,lastWrist:null,x:.75,y:.5}
@@ -147,15 +152,15 @@ const players=[
 
 let projectiles=[];
 let effects=[];
-let clock=new THREE.Clock();
+const clock=new THREE.Clock();
 
-/* THREE.JS */
 const renderer=new THREE.WebGLRenderer({
  canvas:document.getElementById("threeCanvas"),
  alpha:true,
  antialias:true,
  powerPreference:"high-performance"
 });
+
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.setSize(innerWidth,innerHeight);
 renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -166,6 +171,7 @@ const scene=new THREE.Scene();
 const camera=new THREE.OrthographicCamera(-5,5,5,-5,.1,100);
 camera.position.set(0,0,25);
 camera.lookAt(0,0,0);
+
 scene.add(new THREE.AmbientLight(0xffffff,1.8));
 
 const mainLight=new THREE.PointLight(0x9c66ff,4,35);
@@ -187,6 +193,7 @@ function resize(){
  debugCanvas.width=w;
  debugCanvas.height=h;
 }
+
 window.addEventListener("resize",resize);
 resize();
 
@@ -196,7 +203,6 @@ function toWorld(x,y){
  return new THREE.Vector3((x-.5)*W,(.5-y)*H,0);
 }
 
-/* BAHAN TENAGA */
 const MATERIALS={
  BLUE:0x168cff,
  RED:0xff241f,
@@ -235,17 +241,14 @@ function makeEnergyCore(type){
    new THREE.TorusGeometry(.48+i*.13,.018,8,64),
    glowMaterial(color,.8-i*.15)
   );
-  ring.rotation.set(
-   Math.random()*Math.PI,
-   Math.random()*Math.PI,
-   Math.random()*Math.PI
-  );
+  ring.rotation.set(Math.random()*Math.PI,Math.random()*Math.PI,Math.random()*Math.PI);
   ring.userData.rotationSpeed=(i%2?1:-1)*(.5+i*.35);
   group.add(ring);
  }
 
  const count=100;
  const positions=new Float32Array(count*3);
+
  for(let i=0;i<count;i++){
   const r=.45+Math.random()*.65;
   const a=Math.random()*Math.PI*2;
@@ -257,13 +260,683 @@ function makeEnergyCore(type){
 
  const geo=new THREE.BufferGeometry();
  geo.setAttribute("position",new THREE.BufferAttribute(positions,3));
+
  const particle=new THREE.Points(
   geo,
   new THREE.PointsMaterial({
-   color,size:.035,transparent:true,opacity:.8,
-   blending:THREE.AdditiveBlending,depthWrite:false
+   color,
+   size:.055,
+   transparent:true,
+   opacity:.9,
+   blending:THREE.AdditiveBlending,
+   depthWrite:false
   })
  );
+
  group.add(particle);
+ group.userData.core=core;
+ group.userData.particle=particle;
+ group.userData.glow=glow;
+
  return group;
 }
+
+function makeLightning(color){
+ const points=[];
+ let x=0,y=0;
+
+ for(let i=0;i<9;i++){
+  points.push(new THREE.Vector3(x,y,0));
+  x+=(Math.random()-.5)*.35;
+  y+=(Math.random()-.5)*.35;
+ }
+
+ const geometry=new THREE.BufferGeometry().setFromPoints(points);
+ return new THREE.Line(
+  geometry,
+  new THREE.LineBasicMaterial({
+   color,
+   transparent:true,
+   opacity:.9,
+   blending:THREE.AdditiveBlending
+  })
+ );
+}
+
+function makeBurst(position,color,power=1){
+ const group=new THREE.Group();
+ group.position.copy(position);
+
+ const count=100;
+ const positions=new Float32Array(count*3);
+ const velocities=[];
+
+ for(let i=0;i<count;i++){
+  positions[i*3]=0;
+  positions[i*3+1]=0;
+  positions[i*3+2]=0;
+
+  const direction=new THREE.Vector3(
+   Math.random()*2-1,
+   Math.random()*2-1,
+   Math.random()*2-1
+  ).normalize();
+
+  velocities.push(direction.multiplyScalar((.6+Math.random()*3)*power));
+ }
+
+ const geometry=new THREE.BufferGeometry();
+ geometry.setAttribute("position",new THREE.BufferAttribute(positions,3));
+
+ const points=new THREE.Points(
+  geometry,
+  new THREE.PointsMaterial({
+   color,
+   size:.065,
+   transparent:true,
+   opacity:1,
+   blending:THREE.AdditiveBlending,
+   depthWrite:false
+  })
+ );
+ group.add(points);
+
+ const flash=new THREE.Mesh(
+  new THREE.SphereGeometry(.18,20,20),
+  glowMaterial(color,.9)
+ );
+ group.add(flash);
+
+ world.add(group);
+ effects.push({type:"burst",group,velocities,age:0,life:.75});
+}
+
+function makeShockwave(position,color){
+ const ring=new THREE.Mesh(
+  new THREE.TorusGeometry(.35,.045,8,64),
+  glowMaterial(color,.9)
+ );
+ ring.position.copy(position);
+ world.add(ring);
+ effects.push({type:"shock",object:ring,age:0,life:.65});
+}
+
+function makeSpirit(){
+ const group=new THREE.Group();
+
+ const body=new THREE.Mesh(
+  new THREE.IcosahedronGeometry(.35,2),
+  new THREE.MeshStandardMaterial({
+   color:0x10152c,
+   emissive:0x087e70,
+   emissiveIntensity:2,
+   roughness:.25,
+   metalness:.5
+  })
+ );
+ group.add(body);
+
+ for(let i=0;i<5;i++){
+  const curve=new THREE.CatmullRomCurve3([
+   new THREE.Vector3(0,0,0),
+   new THREE.Vector3((Math.random()-.5)*.5,.35+Math.random()*.3,0),
+   new THREE.Vector3((Math.random()-.5)*1.1,.8+Math.random()*.6,0)
+  ]);
+
+  group.add(new THREE.Mesh(
+   new THREE.TubeGeometry(curve,18,.045,6,false),
+   glowMaterial(0x42e9c0,.9)
+  ));
+ }
+
+ group.add(new THREE.Mesh(
+  new THREE.SphereGeometry(.65,24,24),
+  glowMaterial(0x21d8a2,.12)
+ ));
+
+ return group;
+}
+
+function createFlickBurst(owner,type,lm,direction){
+ const tip=toWorld(1-lm[8].x,lm[8].y);
+ const blast=tip.clone().add(direction.clone().normalize().multiplyScalar(1.4));
+ makeBurst(blast,MATERIALS[type],type==="PURPLE"?2.8:1.8);
+ makeShockwave(blast,MATERIALS[type]);
+}
+
+function createProjectile(owner,type){
+ const color=MATERIALS[type];
+ const group=type==="GETO"?makeSpirit():makeEnergyCore(type);
+
+ if(type==="PURPLE"){
+  group.add(
+   new THREE.Mesh(new THREE.SphereGeometry(.52,24,24),glowMaterial(0x277cff,.17)),
+   new THREE.Mesh(new THREE.SphereGeometry(.62,24,24),glowMaterial(0xff1c54,.13))
+  );
+ }
+
+ world.add(group);
+
+ const start=toWorld(players[owner].x,players[owner].y);
+ const target=toWorld(players[1-owner].x,players[1-owner].y);
+ group.position.copy(start);
+
+ const lightning=[];
+ if(type==="BLUE"||type==="PURPLE"||type==="RED"){
+  for(let i=0;i<3;i++){
+   const bolt=makeLightning(color);
+   group.add(bolt);
+   lightning.push(bolt);
+  }
+ }
+
+ projectiles.push({
+  group,owner,type,start,target,
+  progress:0,
+  speed:type==="PURPLE"?.012:.018,
+  damage:type==="PURPLE"?38:type==="GETO"?22:type==="RED"?16:12,
+  lightning
+ });
+
+ showMessage(type);
+}
+
+function disposeObject(object){
+ object.traverse(o=>{
+  if(o.geometry)o.geometry.dispose();
+  if(o.material){
+   if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());
+   else o.material.dispose();
+  }
+ });
+}
+
+function updateProjectiles(dt){
+ for(let i=projectiles.length-1;i>=0;i--){
+  const p=projectiles[i];
+  p.progress+=p.speed*(dt*60);
+
+  const opponent=players[1-p.owner];
+  const currentTarget=toWorld(opponent.x,opponent.y);
+  p.target.lerp(currentTarget,.08);
+
+  const t=Math.min(p.progress,1);
+  const position=new THREE.Vector3().lerpVectors(p.start,p.target,t);
+  p.group.position.copy(position);
+
+  const pulse=1+Math.sin(performance.now()*.009)*.09;
+  p.group.scale.setScalar((p.type==="PURPLE"?1.5:1)*pulse);
+  p.group.rotation.y+=dt*1.8;
+  p.group.rotation.z+=dt*1.2;
+
+  p.group.children.forEach(child=>{
+   if(child.userData.rotationSpeed)child.rotation.z+=dt*child.userData.rotationSpeed;
+  });
+
+  p.lightning.forEach((bolt,j)=>{
+   bolt.visible=Math.random()>.25;
+   bolt.rotation.z+=dt*(j%2?3:-3);
+   bolt.material.opacity=.4+Math.random()*.6;
+  });
+
+  if(p.progress>=1){
+   const hitPosition=toWorld(opponent.x,opponent.y);
+   makeBurst(hitPosition,MATERIALS[p.type],p.type==="PURPLE"?2:1);
+   makeShockwave(hitPosition,MATERIALS[p.type]);
+
+   opponent.hp=Math.max(0,opponent.hp-p.damage);
+   updateHP();
+
+   world.remove(p.group);
+   disposeObject(p.group);
+   projectiles.splice(i,1);
+
+   showMessage("IMPACT!");
+   checkWinner();
+  }
+ }
+}
+
+function updateEffects(dt){
+ for(let i=effects.length-1;i>=0;i--){
+  const e=effects[i];
+  e.age+=dt;
+  const t=e.age/e.life;
+
+  if(e.type==="burst"){
+   const attribute=e.group.children[0].geometry.attributes.position;
+
+   for(let j=0;j<e.velocities.length;j++){
+    const v=e.velocities[j];
+    attribute.array[j*3]+=v.x*dt;
+    attribute.array[j*3+1]+=v.y*dt;
+    attribute.array[j*3+2]+=v.z*dt;
+   }
+
+   attribute.needsUpdate=true;
+   e.group.children[0].material.opacity=1-t;
+   e.group.children[1].scale.setScalar(1+t*5);
+   e.group.children[1].material.opacity=1-t;
+  }
+
+  if(e.type==="shock"){
+   e.object.scale.setScalar(1+t*7);
+   e.object.material.opacity=1-t;
+   e.object.rotation.z+=dt*2;
+  }
+
+  if(e.age>=e.life){
+   if(e.type==="burst"){
+    world.remove(e.group);
+    disposeObject(e.group);
+   }else{
+    world.remove(e.object);
+    disposeObject(e.object);
+   }
+   effects.splice(i,1);
+  }
+ }
+}
+
+function updateHP(){
+ players.forEach((p,i)=>{
+  const n=i+1;
+  document.getElementById("hp"+n).style.width=(p.hp/MAX_HP*100)+"%";
+  document.getElementById("hptext"+n).textContent=p.hp+" / "+MAX_HP+" HP";
+  document.getElementById("hp"+n).style.background=
+   p.hp>250?"#20ef8b":p.hp>100?"#ffad28":"#ff2828";
+ });
+}
+
+let messageTimer;
+function showMessage(text){
+ message.textContent=text;
+ clearTimeout(messageTimer);
+ messageTimer=setTimeout(()=>message.textContent="",900);
+}
+
+function checkWinner(){
+ if(players[0].hp<=0||players[1].hp<=0){
+  const winner=players[0].hp<=0?2:1;
+  running=false;
+  showMessage("PLAYER "+winner+" WINS!");
+  startBtn.disabled=false;
+  startBtn.textContent="MAIN SEMULA";
+  loadingText.textContent="Player "+winner+" menang!";
+  loading.style.display="flex";
+ }
+}
+
+const POSE_URL="https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
+const HAND_URL="https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
+
+async function createPose(vision){
+ const options={
+  baseOptions:{modelAssetPath:POSE_URL,delegate:"GPU"},
+  runningMode:"VIDEO",
+  numPoses:2,
+  minPoseDetectionConfidence:.4,
+  minPosePresenceConfidence:.4,
+  minTrackingConfidence:.4
+ };
+
+ try{
+  loadingText.textContent="Memuatkan AI tubuh GPU...";
+  return await PoseLandmarker.createFromOptions(vision,options);
+ }catch(e){
+  console.warn(e);
+  options.baseOptions.delegate="CPU";
+  loadingText.textContent="Mencuba AI tubuh CPU...";
+  return await PoseLandmarker.createFromOptions(vision,options);
+ }
+}
+
+async function createHand(vision){
+ const options={
+  baseOptions:{modelAssetPath:HAND_URL,delegate:"GPU"},
+  runningMode:"VIDEO",
+  numHands:2,
+  minHandDetectionConfidence:.35,
+  minHandPresenceConfidence:.35,
+  minTrackingConfidence:.35
+ };
+
+ try{
+  loadingText.textContent="Memuatkan AI tangan GPU...";
+  return await HandLandmarker.createFromOptions(vision,options);
+ }catch(e){
+  console.warn(e);
+  options.baseOptions.delegate="CPU";
+  loadingText.textContent="Mencuba AI tangan CPU...";
+  return await HandLandmarker.createFromOptions(vision,options);
+ }
+}
+
+async function startCamera(){
+ if(!navigator.mediaDevices?.getUserMedia){
+  throw new Error("Kamera tidak disokong. Gunakan Chrome melalui HTTPS.");
+ }
+
+ const stream=await navigator.mediaDevices.getUserMedia({
+  audio:false,
+  video:{
+   facingMode:"user",
+   width:{ideal:1280},
+   height:{ideal:720}
+  }
+ });
+
+ video.srcObject=stream;
+
+ await new Promise((resolve,reject)=>{
+  video.onloadedmetadata=resolve;
+  video.onerror=reject;
+ });
+
+ await video.play();
+}
+
+async function startGame(){
+ if(running)return;
+
+ try{
+  startBtn.disabled=true;
+  loadingText.textContent="Membuka kamera...";
+
+  if(!video.srcObject)await startCamera();
+
+  loadingText.textContent="Memuatkan enjin AI...";
+
+  const vision=await FilesetResolver.forVisionTasks(
+   "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+  );
+
+  if(!poseModel)poseModel=await createPose(vision);
+  if(!handModel)handModel=await createHand(vision);
+
+  players.forEach(p=>{
+   p.hp=MAX_HP;
+   p.lastAttack=0;
+   p.lastWrist=null;
+  });
+
+  updateHP();
+  resize();
+
+  running=true;
+  lastVideoTime=-1;
+  lastDetectTime=0;
+
+  loading.style.display="none";
+  startBtn.disabled=false;
+  startBtn.textContent="MULA PERMAINAN";
+
+  clock.start();
+  requestAnimationFrame(loop);
+
+ }catch(error){
+  console.error(error);
+  statusEl.textContent="RALAT: "+error.message;
+  loadingText.textContent="Gagal: "+error.message;
+  startBtn.disabled=false;
+  startBtn.textContent="CUBA SEMULA";
+ }
+}
+
+startBtn.addEventListener("click",startGame);
+
+function visible(lm,i){
+ return lm[i]?.visibility===undefined?1:lm[i].visibility;
+}
+
+function validPose(lm){
+ if(!lm||lm.length<25)return false;
+ return [11,12,23,24].filter(i=>visible(lm,i)>.25).length>=3;
+}
+
+function bodyCenter(lm){
+ return {
+  x:(lm[11].x+lm[12].x+lm[23].x+lm[24].x)/4,
+  y:(lm[11].y+lm[12].y+lm[23].y+lm[24].y)/4
+ };
+}
+
+function processPoses(result){
+ players.forEach(p=>p.pose=null);
+
+ const people=(result.landmarks||[])
+ .filter(validPose)
+ .map(lm=>{
+  const center=bodyCenter(lm);
+  return {lm,center,displayX:1-center.x};
+ })
+ .sort((a,b)=>a.displayX-b.displayX);
+
+ poseCount=people.length;
+
+ people.forEach(person=>{
+  const slot=person.displayX<.5?0:1;
+  if(!players[slot].pose)players[slot].pose=person;
+ });
+
+ players.forEach((p,i)=>{
+  if(p.pose){
+   p.x=1-p.pose.center.x;
+   p.y=p.pose.center.y;
+   document.getElementById("move"+(i+1)).textContent="TUBUH DIKESAN";
+  }else{
+   document.getElementById("move"+(i+1)).textContent="MENUNGGU PEMAIN";
+  }
+ });
+}
+
+function fingerUp(lm,tip,pip){
+ return lm[tip].y<lm[pip].y;
+}
+
+function getGesture(lm){
+ const pinch=Math.hypot(lm[4].x-lm[8].x,lm[4].y-lm[8].y);
+ if(pinch<.055)return "GETO";
+
+ const index=fingerUp(lm,8,6);
+ const middle=fingerUp(lm,12,10);
+ const ring=fingerUp(lm,16,14);
+ const pinky=fingerUp(lm,20,18);
+
+ if(index&&middle&&!ring&&!pinky)return "PURPLE";
+ if(index&&!middle&&!ring&&!pinky)return "BLUE";
+ if(!index&&middle&&!ring&&!pinky)return "RED";
+
+ return "";
+}
+
+function processHands(result){
+ players.forEach(p=>p.hand=null);
+
+ const hands=result.landmarks||[];
+ handCount=hands.length;
+
+ hands.forEach(lm=>{
+  if(!lm||lm.length<21)return;
+
+  const displayX=1-lm[0].x;
+  const slot=displayX<.5?0:1;
+
+  if(!players[slot].hand){
+   players[slot].hand={lm,gesture:getGesture(lm)};
+  }
+ });
+
+ players.forEach((p,i)=>{
+  if(!p.hand){
+   p.gesture="";
+   p.lastWrist=null;
+   return;
+  }
+
+  p.gesture=p.hand.gesture;
+  const lm=p.hand.lm;
+  const wrist={x:1-lm[0].x,y:lm[0].y};
+
+  let flick=0;
+  let flickDirection=new THREE.Vector3(0,0,0);
+
+  if(p.lastWrist){
+   flickDirection=new THREE.Vector3(
+    wrist.x-p.lastWrist.x,
+    p.lastWrist.y-wrist.y,
+    0
+   );
+   flick=Math.hypot(flickDirection.x,flickDirection.y);
+  }
+
+  p.lastWrist=wrist;
+
+  if(practiceMode){
+   practiceResult.textContent=p.gesture
+    ?"DIKESAN: "+p.gesture+" | JENTIK: "+(flick>.045?"BERJAYA":"CUBA JENTIK")
+    :"BENTUKKAN ISYARAT JARI";
+  }
+
+  document.getElementById("move"+(i+1)).textContent=
+   p.gesture?"ISYARAT: "+p.gesture:"TANGAN DIKESAN";
+
+  if(p.gesture&&flick>.065&&performance.now()-p.lastAttack>850){
+   if(practiceMode){
+    createFlickBurst(i,p.gesture,lm,flickDirection);
+    showMessage("FLICK!");
+   }else{
+    createProjectile(i,p.gesture);
+   }
+   p.lastAttack=performance.now();
+  }
+ });
+}
+
+const connections=[
+ [11,12],[11,13],[13,15],[12,14],[14,16],
+ [11,23],[12,24],[23,24],
+ [23,25],[25,27],[24,26],[26,28]
+];
+
+function drawDebug(){
+ ctx.clearRect(0,0,debugCanvas.width,debugCanvas.height);
+ const w=debugCanvas.width,h=debugCanvas.height;
+
+ players.forEach((p,i)=>{
+  if(!p.pose)return;
+  const lm=p.pose.lm;
+
+  ctx.strokeStyle=i===0?"#00eaff":"#ff4bdb";
+  ctx.lineWidth=4;
+
+  connections.forEach(([a,b])=>{
+   ctx.beginPath();
+   ctx.moveTo(lm[a].x*w,lm[a].y*h);
+   ctx.lineTo(lm[b].x*w,lm[b].y*h);
+   ctx.stroke();
+  });
+
+  [11,12,23,24].forEach(index=>{
+   ctx.beginPath();
+   ctx.arc(lm[index].x*w,lm[index].y*h,6,0,Math.PI*2);
+   ctx.fillStyle=i===0?"#00eaff":"#ff4bdb";
+   ctx.fill();
+  });
+
+  if(p.hand){
+   ctx.fillStyle=i===0?"#00eaff":"#ff4bdb";
+   p.hand.lm.forEach(point=>{
+    ctx.beginPath();
+    ctx.arc(point.x*w,point.y*h,3,0,Math.PI*2);
+    ctx.fill();
+   });
+  }
+ });
+}
+
+function loop(){
+ if(!running)return;
+ requestAnimationFrame(loop);
+
+ const dt=Math.min(clock.getDelta(),.05);
+ const now=performance.now();
+
+ if(
+  video.readyState>=2&&
+  now-lastDetectTime>65&&
+  video.currentTime!==lastVideoTime
+ ){
+  lastDetectTime=now;
+  lastVideoTime=video.currentTime;
+
+  try{
+   const poses=poseModel.detectForVideo(video,now);
+   processPoses(poses);
+
+   const hands=handModel.detectForVideo(video,now);
+   processHands(hands);
+
+   drawDebug();
+
+   statusEl.textContent=
+    "AI AKTIF | TUBUH: "+poseCount+
+    " | TANGAN: "+handCount+
+    " | P1: "+(players[0].pose?"YA":"-")+
+    " | P2: "+(players[1].pose?"YA":"-");
+
+  }catch(error){
+   console.error(error);
+   statusEl.textContent="RALAT AI: "+error.message;
+  }
+ }
+
+ updateProjectiles(dt);
+ updateEffects(dt);
+ renderer.render(scene,camera);
+}
+
+document.getElementById("practiceBtn").addEventListener("click",()=>{
+ practiceMode=true;
+ practicePanel.style.display="block";
+ practiceResult.textContent="BENTUKKAN ISYARAT JARI";
+});
+
+document.getElementById("closePractice").addEventListener("click",()=>{
+ practiceMode=false;
+ practicePanel.style.display="none";
+});
+
+document.getElementById("resetBtn").addEventListener("click",()=>{
+ players.forEach(p=>{
+  p.hp=MAX_HP;
+  p.lastAttack=0;
+  p.lastWrist=null;
+ });
+
+ projectiles.forEach(p=>{
+  world.remove(p.group);
+  disposeObject(p.group);
+ });
+ projectiles=[];
+
+ effects.forEach(e=>{
+  if(e.type==="burst"){
+   world.remove(e.group);
+   disposeObject(e.group);
+  }else{
+   world.remove(e.object);
+   disposeObject(e.object);
+  }
+ });
+ effects=[];
+
+ updateHP();
+ showMessage("FIGHT!");
+});
+
+updateHP();
+renderer.render(scene,camera);
+</script>
+</body>
+</html>
