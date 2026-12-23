@@ -8,88 +8,30 @@
 
 <style>
 *{box-sizing:border-box}
-body{
-  margin:0;background:#080812;color:white;
-  font-family:Arial,sans-serif;overflow:hidden;
-}
-#game{
-  position:relative;width:100vw;height:100vh;
-  background:#080812;overflow:hidden;
-}
-#video{
-  position:absolute;width:100%;height:100%;
-  object-fit:cover;transform:scaleX(-1);
-  z-index:1;
-}
-#debugCanvas{
-  position:absolute;width:100%;height:100%;
-  inset:0;transform:scaleX(-1);
-  z-index:2;pointer-events:none;
-}
-#threeCanvas{
-  position:absolute;inset:0;width:100%;height:100%;
-  z-index:3;pointer-events:none;
-}
-#topbar{
-  position:absolute;z-index:10;top:10px;left:0;
-  width:100%;display:flex;justify-content:space-around;
-  gap:10px;padding:0 12px;
-}
-.player{
-  width:42%;max-width:320px;
-  background:#101020dd;border:1px solid #5656a0;
-  border-radius:12px;padding:10px;
-}
+body{margin:0;background:#080812;color:white;font-family:Arial,sans-serif;overflow:hidden}
+#game{position:relative;width:100vw;height:100vh;overflow:hidden;background:#080812}
+#video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);z-index:1}
+#debugCanvas,#threeCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#debugCanvas{z-index:2;transform:scaleX(-1)}
+#threeCanvas{z-index:3}
+#topbar{position:absolute;z-index:10;top:10px;left:0;width:100%;display:flex;justify-content:space-around;gap:10px;padding:0 10px}
+.player{width:44%;max-width:320px;background:#101020dd;border:1px solid #777;border-radius:12px;padding:9px}
 .player h3{margin:0 0 7px;font-size:14px}
 .hpbg{height:13px;background:#444;border-radius:20px;overflow:hidden}
-.hp{
-  height:100%;width:100%;background:#19e66b;
-  transition:width .2s;
-}
-.hptext{font-size:12px;margin-top:5px}
-#status{
-  position:absolute;z-index:20;top:100px;left:50%;
-  transform:translateX(-50%);
-  background:#080812dd;border:1px solid #777;
-  padding:8px 13px;border-radius:8px;
-  font-size:12px;text-align:center;
-  width:max-content;max-width:94%;
-}
-#controls{
-  position:absolute;z-index:20;bottom:15px;left:50%;
-  transform:translateX(-50%);
-  display:flex;gap:8px;flex-wrap:wrap;
-  justify-content:center;width:95%;
-}
-button{
-  border:1px solid #777;background:#17172c;color:white;
-  border-radius:9px;padding:11px 16px;
-  font-weight:bold;cursor:pointer;
-}
-button:disabled{opacity:.5}
-#help{
-  position:absolute;z-index:10;bottom:75px;left:10px;
-  background:#080812cc;padding:9px;border-radius:8px;
-  font-size:11px;line-height:1.6;
-}
-#message{
-  position:absolute;z-index:30;top:42%;left:50%;
-  transform:translate(-50%,-50%);
-  font-size:clamp(25px,5vw,55px);
-  font-weight:900;text-align:center;
-  text-shadow:0 0 20px #9c5cff;
-  pointer-events:none;
-}
-#loading{
-  position:absolute;z-index:40;inset:0;
-  background:#080812;display:flex;
-  align-items:center;justify-content:center;
-  text-align:center;padding:25px;
-}
-#loadingBox{max-width:500px}
-#loading h1{color:#b58aff}
-#loading p{line-height:1.6;font-size:14px}
-.small{font-size:11px;color:#bbb}
+.hp{height:100%;width:100%;background:#19e66b;transition:width .2s}
+.hptext{font-size:11px;margin-top:5px}
+#status{position:absolute;z-index:15;top:105px;left:50%;transform:translateX(-50%);background:#080812dd;border:1px solid #777;padding:8px 12px;border-radius:8px;font-size:12px;text-align:center;width:max-content;max-width:95%}
+#help{position:absolute;z-index:10;bottom:72px;left:10px;background:#080812cc;padding:9px;border-radius:8px;font-size:11px;line-height:1.6}
+#message{position:absolute;z-index:25;top:43%;left:50%;transform:translate(-50%,-50%);font-size:clamp(25px,5vw,55px);font-weight:900;text-align:center;text-shadow:0 0 20px #9c5cff;pointer-events:none}
+#loading{position:absolute;z-index:100;inset:0;background:linear-gradient(145deg,#080812,#17102d);display:flex;align-items:center;justify-content:center;text-align:center;padding:22px}
+#loadingBox{width:min(480px,100%);background:#111126;border:1px solid #7955c9;border-radius:20px;padding:25px;box-shadow:0 0 35px #6129a855}
+#loading h1{font-size:clamp(28px,7vw,42px);color:#c29aff;margin:5px 0 15px}
+#loading p{line-height:1.6;font-size:14px;color:#ddd}
+#loadingText{min-height:40px}
+#startBtn{background:linear-gradient(90deg,#6426e8,#a12bff);color:white;border:2px solid #d9c1ff;padding:15px 25px;font-size:17px;font-weight:bold;border-radius:12px;width:100%;margin-top:12px;cursor:pointer}
+#startBtn:disabled{opacity:.55}
+#resetBtn{position:absolute;z-index:30;bottom:15px;right:12px;background:#222;color:white;border:1px solid #aaa;border-radius:9px;padding:11px 15px}
+.small{font-size:11px!important;color:#aaa!important}
 </style>
 </head>
 
@@ -107,7 +49,6 @@ button:disabled{opacity:.5}
       <div id="hptext1" class="hptext">100 / 100 HP</div>
       <div id="move1" class="hptext">Menunggu pemain...</div>
     </div>
-
     <div class="player">
       <h3>PLAYER 2</h3>
       <div class="hpbg"><div id="hp2" class="hp"></div></div>
@@ -123,21 +64,25 @@ button:disabled{opacity:.5}
     🖕 Jari tengah sahaja = RED<br>
     ✌️ Telunjuk + tengah = PURPLE<br>
     🤏 Cubit ibu jari + telunjuk = GETO<br>
-    <span class="small">Gerakkan tangan untuk menyerang.</span>
+    <span class="small">Tunjukkan isyarat tangan di hadapan kamera.</span>
   </div>
 
   <div id="message"></div>
 
-  <div id="controls">
-    <button id="startBtn">MULA PERMAINAN</button>
-    <button id="resetBtn">RESET HP</button>
-  </div>
+  <button id="resetBtn">RESET HP</button>
 
+  <!-- BUTANG MULA BERADA DI DALAM LAPISAN PEMBUKAAN -->
   <div id="loading">
     <div id="loadingBox">
       <h1>CURSED CLASH AR</h1>
-      <p id="loadingText">Tekan MULA PERMAINAN untuk membuka kamera dan memuatkan AI.</p>
-      <p class="small">Pastikan kedua-dua pemain kelihatan dari kepala hingga pinggang dan berada dalam kawasan kamera.</p>
+      <p>REAL LIFE TWO PLAYER BATTLE</p>
+      <p id="loadingText">
+        Pastikan kamera dibenarkan dan kedua-dua pemain berada di hadapan kamera.
+      </p>
+      <button id="startBtn">MULA PERMAINAN</button>
+      <p class="small">
+        Permainan memerlukan sambungan internet untuk memuatkan AI MediaPipe dan Three.js.
+      </p>
     </div>
   </div>
 
@@ -151,36 +96,36 @@ import {
   FilesetResolver,
   PoseLandmarker,
   HandLandmarker
-} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+} from
+"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
 
-const video = document.getElementById("video");
-const debugCanvas = document.getElementById("debugCanvas");
-const ctx = debugCanvas.getContext("2d");
+const video=document.getElementById("video");
+const debugCanvas=document.getElementById("debugCanvas");
+const ctx=debugCanvas.getContext("2d");
+const statusEl=document.getElementById("status");
+const loading=document.getElementById("loading");
+const loadingText=document.getElementById("loadingText");
+const startBtn=document.getElementById("startBtn");
+const message=document.getElementById("message");
 
-const statusEl = document.getElementById("status");
-const loading = document.getElementById("loading");
-const loadingText = document.getElementById("loadingText");
-const message = document.getElementById("message");
-const startBtn = document.getElementById("startBtn");
+let poseModel=null;
+let handModel=null;
+let running=false;
+let lastVideoTime=-1;
+let lastDetectTime=0;
 
-let poseModel = null;
-let handModel = null;
-let running = false;
-let lastVideoTime = -1;
-let lastDetectTime = 0;
-
-const players = [
-  {hp:100, pose:null, hand:null, gesture:"", lastAttack:0, x:-2, y:0},
-  {hp:100, pose:null, hand:null, gesture:"", lastAttack:0, x:2, y:0}
+const players=[
+  {hp:100,pose:null,hand:null,gesture:"",lastAttack:0,x:0.25,y:0.5},
+  {hp:100,pose:null,hand:null,gesture:"",lastAttack:0,x:0.75,y:0.5}
 ];
 
-let poseCount = 0;
-let handCount = 0;
-let attacks = [];
+let poseCount=0;
+let handCount=0;
+let attacks=[];
 
-/* ---------------- THREE.JS ---------------- */
+/* THREE.JS */
 
-const renderer = new THREE.WebGLRenderer({
+const renderer=new THREE.WebGLRenderer({
   canvas:document.getElementById("threeCanvas"),
   alpha:true,
   antialias:true
@@ -190,29 +135,25 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.5));
 renderer.setSize(window.innerWidth,window.innerHeight);
 renderer.setClearColor(0x000000,0);
 
-const scene = new THREE.Scene();
-
-const camera = new THREE.OrthographicCamera(
-  -5,5,5,-5,0.1,100
-);
+const scene=new THREE.Scene();
+const camera=new THREE.OrthographicCamera(-5,5,5,-5,0.1,100);
 camera.position.set(0,0,20);
 camera.lookAt(0,0,0);
 
 scene.add(new THREE.AmbientLight(0xffffff,1.5));
 
-const light = new THREE.PointLight(0x8b5cff,3,30);
+const light=new THREE.PointLight(0x8b5cff,3,30);
 light.position.set(0,3,10);
 scene.add(light);
 
-const world = new THREE.Group();
+const world=new THREE.Group();
 scene.add(world);
 
 function resize(){
   const w=window.innerWidth;
   const h=window.innerHeight;
-  const aspect=w/h;
   const worldH=10;
-  const worldW=worldH*aspect;
+  const worldW=worldH*w/h;
 
   camera.left=-worldW/2;
   camera.right=worldW/2;
@@ -228,10 +169,8 @@ window.addEventListener("resize",resize);
 resize();
 
 function worldPosition(x,y){
-  const aspect=window.innerWidth/window.innerHeight;
   const worldH=10;
-  const worldW=worldH*aspect;
-
+  const worldW=worldH*window.innerWidth/window.innerHeight;
   return new THREE.Vector3(
     (x-0.5)*worldW,
     (0.5-y)*worldH,
@@ -239,42 +178,28 @@ function worldPosition(x,y){
   );
 }
 
-/* ---------------- EFFECTS ---------------- */
+/* TENAGA TERKUTUK */
 
 function createEnergy(color){
   const group=new THREE.Group();
 
   const core=new THREE.Mesh(
     new THREE.SphereGeometry(0.22,20,20),
-    new THREE.MeshBasicMaterial({
-      color:color,
-      transparent:true,
-      opacity:0.95
-    })
+    new THREE.MeshBasicMaterial({color,transparent:true,opacity:0.95})
   );
 
   const glow=new THREE.Mesh(
     new THREE.SphereGeometry(0.4,20,20),
-    new THREE.MeshBasicMaterial({
-      color:color,
-      transparent:true,
-      opacity:0.22
-    })
+    new THREE.MeshBasicMaterial({color,transparent:true,opacity:0.22})
   );
 
   const ring=new THREE.Mesh(
     new THREE.TorusGeometry(0.48,0.035,8,48),
-    new THREE.MeshBasicMaterial({
-      color:color,
-      transparent:true,
-      opacity:0.9
-    })
+    new THREE.MeshBasicMaterial({color,transparent:true,opacity:0.9})
   );
 
   group.add(core,glow,ring);
   group.userData.ring=ring;
-  group.userData.glow=glow;
-
   return group;
 }
 
@@ -286,67 +211,47 @@ function createProjectile(owner,type){
     GETO:0x29e6b3
   };
 
-  const group=createEnergy(colors[type] || 0xffffff);
+  const group=createEnergy(colors[type]||0xffffff);
   world.add(group);
 
   const player=players[owner];
   const opponent=players[1-owner];
 
-  const start=worldPosition(
-    player.x,
-    player.y
-  );
-
-  const target=worldPosition(
-    opponent.x,
-    opponent.y
-  );
+  const start=worldPosition(player.x,player.y);
+  const target=worldPosition(opponent.x,opponent.y);
 
   group.position.copy(start);
 
   attacks.push({
-    group,
-    owner,
-    type,
-    start,
-    target,
+    group,owner,type,start,target,
     progress:0,
     speed:type==="PURPLE"?0.018:0.025,
-    damage:type==="PURPLE"?25:
-           type==="GETO"?15:12
+    damage:type==="PURPLE"?25:type==="GETO"?15:12
   });
 }
 
 function updateAttacks(){
   for(let i=attacks.length-1;i>=0;i--){
     const a=attacks[i];
-
     a.progress+=a.speed;
 
     const opponent=players[1-a.owner];
-
-    const currentTarget=worldPosition(
-      opponent.x,
-      opponent.y
-    );
-
-    a.target.lerp(currentTarget,0.08);
+    const target=worldPosition(opponent.x,opponent.y);
+    a.target.lerp(target,0.08);
 
     a.group.position.lerpVectors(
-      a.start,a.target,
-      Math.min(a.progress,1)
+      a.start,a.target,Math.min(a.progress,1)
     );
 
     a.group.rotation.z+=0.08;
     a.group.userData.ring.rotation.x+=0.04;
-
-    const scale=1+Math.sin(performance.now()*0.01)*0.12;
-    a.group.scale.setScalar(scale);
+    a.group.scale.setScalar(
+      1+Math.sin(performance.now()*0.01)*0.12
+    );
 
     if(a.progress>=1){
       opponent.hp=Math.max(0,opponent.hp-a.damage);
       updateHP();
-
       showMessage(a.type+" HIT!");
 
       world.remove(a.group);
@@ -365,35 +270,39 @@ function updateHP(){
   players.forEach((p,i)=>{
     const n=i+1;
     document.getElementById("hp"+n).style.width=p.hp+"%";
-    document.getElementById("hptext"+n).textContent=
-      p.hp+" / 100 HP";
-
+    document.getElementById("hptext"+n).textContent=p.hp+" / 100 HP";
     document.getElementById("hp"+n).style.background=
       p.hp>50?"#19e66b":p.hp>20?"#ffb020":"#ff2525";
   });
 }
 
-let messageTimer=null;
+let messageTimer;
 
 function showMessage(text){
   message.textContent=text;
   clearTimeout(messageTimer);
-  messageTimer=setTimeout(()=>{
-    message.textContent="";
-  },900);
+  messageTimer=setTimeout(()=>message.textContent="",900);
 }
 
 function checkWinner(){
   if(players[0].hp<=0){
     showMessage("PLAYER 2 WINS!");
     running=false;
+    startBtn.disabled=false;
+    startBtn.textContent="MAIN SEMULA";
+    loadingText.textContent="Player 2 menang! Tekan untuk main semula.";
+    loading.style.display="flex";
   }else if(players[1].hp<=0){
     showMessage("PLAYER 1 WINS!");
     running=false;
+    startBtn.disabled=false;
+    startBtn.textContent="MAIN SEMULA";
+    loadingText.textContent="Player 1 menang! Tekan untuk main semula.";
+    loading.style.display="flex";
   }
 }
 
-/* ---------------- MEDIAPIPE ---------------- */
+/* MODEL MEDIAPIPE */
 
 const POSE_URL=
 "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -403,10 +312,7 @@ const HAND_URL=
 
 async function createPose(vision){
   const options={
-    baseOptions:{
-      modelAssetPath:POSE_URL,
-      delegate:"GPU"
-    },
+    baseOptions:{modelAssetPath:POSE_URL,delegate:"GPU"},
     runningMode:"VIDEO",
     numPoses:2,
     minPoseDetectionConfidence:0.4,
@@ -415,22 +321,19 @@ async function createPose(vision){
   };
 
   try{
-    statusEl.textContent="Memuatkan AI tubuh (GPU)...";
+    loadingText.textContent="Memuatkan AI tubuh (GPU)...";
     return await PoseLandmarker.createFromOptions(vision,options);
-  }catch(gpuError){
-    console.warn("Pose GPU gagal, cuba CPU",gpuError);
+  }catch(error){
+    console.warn("GPU tubuh gagal. Cuba CPU.",error);
     options.baseOptions.delegate="CPU";
-    statusEl.textContent="GPU tidak tersedia. Mencuba CPU...";
+    loadingText.textContent="Mencuba AI tubuh menggunakan CPU...";
     return await PoseLandmarker.createFromOptions(vision,options);
   }
 }
 
 async function createHand(vision){
   const options={
-    baseOptions:{
-      modelAssetPath:HAND_URL,
-      delegate:"GPU"
-    },
+    baseOptions:{modelAssetPath:HAND_URL,delegate:"GPU"},
     runningMode:"VIDEO",
     numHands:2,
     minHandDetectionConfidence:0.35,
@@ -439,21 +342,19 @@ async function createHand(vision){
   };
 
   try{
-    statusEl.textContent="Memuatkan AI tangan (GPU)...";
+    loadingText.textContent="Memuatkan AI tangan (GPU)...";
     return await HandLandmarker.createFromOptions(vision,options);
-  }catch(gpuError){
-    console.warn("Hand GPU gagal, cuba CPU",gpuError);
+  }catch(error){
+    console.warn("GPU tangan gagal. Cuba CPU.",error);
     options.baseOptions.delegate="CPU";
-    statusEl.textContent="Mencuba AI tangan menggunakan CPU...";
+    loadingText.textContent="Mencuba AI tangan menggunakan CPU...";
     return await HandLandmarker.createFromOptions(vision,options);
   }
 }
 
 async function startCamera(){
   if(!navigator.mediaDevices?.getUserMedia){
-    throw new Error(
-      "Pelayar tidak menyokong kamera. Gunakan Chrome melalui HTTPS."
-    );
+    throw new Error("Kamera tidak tersedia. Gunakan laman HTTPS melalui Chrome.");
   }
 
   const stream=await navigator.mediaDevices.getUserMedia({
@@ -480,44 +381,38 @@ async function startGame(){
 
   try{
     startBtn.disabled=true;
-    loading.style.display="flex";
     loadingText.textContent="Membuka kamera...";
 
-    await startCamera();
+    if(!video.srcObject){
+      await startCamera();
+    }
 
-    loadingText.textContent="Memuatkan enjin MediaPipe...";
+    loadingText.textContent="Memuatkan enjin AI...";
 
     const vision=await FilesetResolver.forVisionTasks(
       "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
     );
 
-    poseModel=await createPose(vision);
-    handModel=await createHand(vision);
-
-    loadingText.textContent="AI berjaya dimuatkan!";
-    statusEl.textContent="AI sedia. Mengesan pemain...";
+    if(!poseModel)poseModel=await createPose(vision);
+    if(!handModel)handModel=await createHand(vision);
 
     resize();
+    players.forEach(p=>{p.hp=100;p.lastAttack=0});
+    updateHP();
 
     running=true;
     lastVideoTime=-1;
     lastDetectTime=0;
 
     loading.style.display="none";
-    startBtn.textContent="PERMAINAN BERJALAN";
-
+    statusEl.textContent="AI AKTIF | Mengesan pemain...";
     requestAnimationFrame(loop);
 
   }catch(error){
     console.error(error);
-
     statusEl.textContent="RALAT: "+error.message;
-    loadingText.innerHTML=
-      "<b>Gagal memulakan permainan.</b><br><br>"+
-      error.message+
-      "<br><br>Semak sambungan internet dan kebenaran kamera.";
-
-    loading.style.display="flex";
+    loadingText.textContent="Gagal: "+error.message+
+      " Semak internet dan kebenaran kamera.";
     startBtn.disabled=false;
     startBtn.textContent="CUBA SEMULA";
   }
@@ -525,7 +420,7 @@ async function startGame(){
 
 startBtn.addEventListener("click",startGame);
 
-/* ---------------- PLAYER DETECTION ---------------- */
+/* PENGESANAN TUBUH */
 
 function visibility(lm,index){
   const p=lm[index];
@@ -534,15 +429,12 @@ function visibility(lm,index){
 }
 
 function validPose(lm){
-  if(!lm || lm.length<25)return false;
-
+  if(!lm||lm.length<25)return false;
   const important=[11,12,23,24];
   let visible=0;
-
   for(const i of important){
     if(visibility(lm,i)>0.25)visible++;
   }
-
   return visible>=3;
 }
 
@@ -565,64 +457,42 @@ function processPoses(result){
     .filter(validPose)
     .map(lm=>{
       const center=getBodyCenter(lm);
-      return {
-        lm,
-        center,
-        displayX:1-center.x
-      };
+      return {lm,center,displayX:1-center.x};
     })
     .sort((a,b)=>a.displayX-b.displayX);
 
   poseCount=detected.length;
 
-  // Pemain kiri = Player 1, pemain kanan = Player 2.
-  // Susunan ditentukan berdasarkan kedudukan di skrin.
   for(const person of detected){
     const slot=person.displayX<0.5?0:1;
-
-    // Jika dua orang terlalu rapat dan masuk slot sama,
-    // letakkan orang kedua pada slot yang masih kosong.
     if(players[slot].pose===null){
       players[slot].pose=person;
-    }else{
-      const other=1-slot;
-      if(players[other].pose===null){
-        players[other].pose=person;
-      }
+    }else if(players[1-slot].pose===null){
+      players[1-slot].pose=person;
     }
   }
 
   players.forEach((p,i)=>{
     if(p.pose){
-      const lm=p.pose.lm;
-      const center=p.pose.center;
-
-      p.x=1-center.x;
-      p.y=center.y;
-
-      document.getElementById("move"+(i+1)).textContent=
-        "Pemain dikesan ✓";
+      p.x=1-p.pose.center.x;
+      p.y=p.pose.center.y;
+      document.getElementById("move"+(i+1)).textContent="Pemain dikesan ✓";
     }else{
-      document.getElementById("move"+(i+1)).textContent=
-        "Belum dikesan";
+      document.getElementById("move"+(i+1)).textContent="Belum dikesan";
     }
   });
 }
 
-/* ---------------- HAND DETECTION ---------------- */
+/* PENGESANAN TANGAN DAN ISYARAT */
 
 function fingerUp(lm,tip,pip){
-  // Dalam imej kamera, y lebih kecil bermaksud lebih tinggi.
   return lm[tip].y<lm[pip].y;
 }
 
 function getGesture(lm){
-  const thumbIndex=lm[4];
-  const indexTip=lm[8];
-
   const pinch=Math.hypot(
-    thumbIndex.x-indexTip.x,
-    thumbIndex.y-indexTip.y
+    lm[4].x-lm[8].x,
+    lm[4].y-lm[8].y
   );
 
   if(pinch<0.055)return "GETO";
@@ -632,9 +502,9 @@ function getGesture(lm){
   const ring=fingerUp(lm,16,14);
   const pinky=fingerUp(lm,20,18);
 
-  if(index && middle && !ring && !pinky)return "PURPLE";
-  if(index && !middle && !ring && !pinky)return "BLUE";
-  if(!index && middle && !ring && !pinky)return "RED";
+  if(index&&middle&&!ring&&!pinky)return "PURPLE";
+  if(index&&!middle&&!ring&&!pinky)return "BLUE";
+  if(!index&&middle&&!ring&&!pinky)return "RED";
 
   return "";
 }
@@ -646,21 +516,14 @@ function processHands(result){
   handCount=hands.length;
 
   hands.forEach(lm=>{
-    if(!lm || lm.length<21)return;
+    if(!lm||lm.length<21)return;
 
-    const wrist=lm[0];
-    const displayX=1-wrist.x;
+    const displayX=1-lm[0].x;
     const slot=displayX<0.5?0:1;
-
     const gesture=getGesture(lm);
 
     if(players[slot].hand===null){
-      players[slot].hand={
-        lm,
-        gesture,
-        displayX,
-        y:wrist.y
-      };
+      players[slot].hand={lm,gesture};
     }
   });
 
@@ -675,19 +538,17 @@ function processHands(result){
     if(p.gesture){
       document.getElementById("move"+(i+1)).textContent=
         "Gerakan: "+p.gesture;
-    }
 
-    // Serangan berulang dengan cooldown.
-    // Gerakkan tangan dan kekalkan bentuk jari untuk menyerang.
-    if(p.gesture && performance.now()-p.lastAttack>1300){
-      createProjectile(i,p.gesture);
-      p.lastAttack=performance.now();
-      showMessage(p.gesture+"!");
+      if(performance.now()-p.lastAttack>1300){
+        createProjectile(i,p.gesture);
+        p.lastAttack=performance.now();
+        showMessage(p.gesture+"!");
+      }
     }
   });
 }
 
-/* ---------------- DEBUG DRAWING ---------------- */
+/* GARIS DEBUG TUBUH DAN TANGAN */
 
 const connections=[
   [11,12],[11,13],[13,15],[12,14],[14,16],
@@ -697,7 +558,6 @@ const connections=[
 
 function drawDebug(){
   ctx.clearRect(0,0,debugCanvas.width,debugCanvas.height);
-
   const w=debugCanvas.width;
   const h=debugCanvas.height;
 
@@ -705,21 +565,18 @@ function drawDebug(){
     if(!p.pose)return;
 
     const lm=p.pose.lm;
-    const color=i===0?"#00eaff":"#ff4bdb";
-
-    ctx.strokeStyle=color;
+    ctx.strokeStyle=i===0?"#00eaff":"#ff4bdb";
     ctx.lineWidth=4;
 
     connections.forEach(([a,b])=>{
       if(!lm[a]||!lm[b])return;
-
       ctx.beginPath();
       ctx.moveTo(lm[a].x*w,lm[a].y*h);
       ctx.lineTo(lm[b].x*w,lm[b].y*h);
       ctx.stroke();
     });
 
-    ctx.fillStyle=color;
+    ctx.fillStyle=i===0?"#00eaff":"#ff4bdb";
     [11,12,23,24].forEach(index=>{
       ctx.beginPath();
       ctx.arc(lm[index].x*w,lm[index].y*h,7,0,Math.PI*2);
@@ -729,11 +586,8 @@ function drawDebug(){
 
   players.forEach((p,i)=>{
     if(!p.hand)return;
-
-    const lm=p.hand.lm;
     ctx.fillStyle=i===0?"#00eaff":"#ff4bdb";
-
-    lm.forEach(point=>{
+    p.hand.lm.forEach(point=>{
       ctx.beginPath();
       ctx.arc(point.x*w,point.y*h,3,0,Math.PI*2);
       ctx.fill();
@@ -741,19 +595,17 @@ function drawDebug(){
   });
 }
 
-/* ---------------- MAIN LOOP ---------------- */
+/* LOOP PERMAINAN */
 
 function loop(){
   if(!running)return;
-
   requestAnimationFrame(loop);
 
   if(video.readyState<2)return;
 
   const now=performance.now();
 
-  // Kurangkan beban CPU dengan pengesanan sekitar 15-20 FPS.
-  if(now-lastDetectTime>60 && video.currentTime!==lastVideoTime){
+  if(now-lastDetectTime>60&&video.currentTime!==lastVideoTime){
     lastDetectTime=now;
     lastVideoTime=video.currentTime;
 
@@ -773,7 +625,7 @@ function loop(){
         " | P2: "+(players[1].pose?"YA":"-");
 
     }catch(error){
-      console.error("Ralat pengesanan:",error);
+      console.error(error);
       statusEl.textContent="RALAT PENGESANAN: "+error.message;
     }
   }
@@ -782,7 +634,7 @@ function loop(){
   renderer.render(scene,camera);
 }
 
-/* ---------------- RESET ---------------- */
+/* RESET */
 
 document.getElementById("resetBtn").addEventListener("click",()=>{
   players.forEach(p=>{
@@ -797,11 +649,8 @@ document.getElementById("resetBtn").addEventListener("click",()=>{
   showMessage("FIGHT!");
 });
 
-/* ---------------- INITIAL STATE ---------------- */
-
 updateHP();
 renderer.render(scene,camera);
-
 </script>
 </body>
 </html>
