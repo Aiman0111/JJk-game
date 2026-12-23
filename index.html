@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CURSED CLASH AR</title>
+  <title>CURSED CLASH AR - SHADOW &amp; REALISTIC EDITION</title>
   <style>
     * { box-sizing: border-box; }
     html, body {
@@ -130,32 +130,32 @@
     }
     #status {
       position: fixed;
-      bottom: 105px;
+      bottom: 115px;
       left: 50%;
       transform: translateX(-50%);
-      width: min(650px, 94%);
+      width: min(680px, 94%);
       padding: 12px;
       border-radius: 12px;
       text-align: center;
       font-size: clamp(14px, 2.5vw, 19px);
       font-weight: bold;
-      background: rgba(5, 8, 20, 0.82);
+      background: rgba(5, 8, 20, 0.84);
       border: 1px solid rgba(255, 255, 255, 0.2);
       z-index: 10;
     }
     #help {
       position: fixed;
-      bottom: 12px;
+      bottom: 10px;
       left: 50%;
       transform: translateX(-50%);
-      width: min(850px, 96%);
-      padding: 10px;
+      width: min(920px, 96%);
+      padding: 9px 12px;
       border-radius: 10px;
       text-align: center;
-      line-height: 1.7;
+      line-height: 1.65;
       font-size: 12px;
-      background: rgba(5, 8, 20, 0.82);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(5, 8, 20, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       z-index: 10;
     }
     #controls {
@@ -199,7 +199,7 @@
       text-shadow: 0 0 28px #087cff, 0 0 50px #6200ea;
     }
     #startScreen p {
-      max-width: 600px;
+      max-width: 620px;
       line-height: 1.8;
       color: #dddddd;
       margin: 0 0 10px 0;
@@ -226,7 +226,7 @@
       #title { top: 115px; }
       #controls { top: 110px; right: 7px; }
       button { padding: 8px; font-size: 10px; }
-      #status { bottom: 125px; }
+      #status { bottom: 130px; }
       #help { font-size: 10px; }
     }
   </style>
@@ -264,9 +264,9 @@
 </div>
 
 <div id="help">
-  🔵 BLUE: Telunjuk sahaja &nbsp; | &nbsp; 🔴 RED: Jari tengah sahaja
+  🔵 BLUE: Telunjuk &nbsp; | &nbsp; 🔴 RED: Jari tengah &nbsp; | &nbsp; 🟣 HOLLOW PURPLE: Telunjuk + tengah
   <br>
-  🟣 HOLLOW PURPLE: Telunjuk + tengah &nbsp; | &nbsp; 🟢 GETO: Cubit ibu jari + telunjuk
+  🐺 MEGUMI (DIVINE DOGS): Tanda OK (Ibu jari + telunjuk bulat, 3 jari tegak) &nbsp; | &nbsp; 🟢 GETO: Cubit rapat
   <br>
   Tahan 1 saat → API KUASA AKTIF → Hayun ke arah lawan!
 </div>
@@ -274,7 +274,7 @@
 <div id="startScreen">
   <h1>CURSED CLASH AR</h1>
   <p>
-    Dua pemain. Satu kamera. Kesan tenaga 3D & bunyi sintetik.
+    Dua pemain. Satu kamera. Kuasa Tenaga &amp; Bayang Megumi 3D.
     <br>
     Letakkan Player 1 di sebelah kiri dan Player 2 di sebelah kanan.
     Pastikan kedua-dua badan serta tangan kelihatan jelas.
@@ -301,7 +301,8 @@ const DAMAGE = {
   "BLUE": 50,
   "RED": 70,
   "HOLLOW PURPLE": 120,
-  "GETO": 90
+  "MEGUMI": 100,
+  "GETO": 85
 };
 
 const POWER_STYLES = {
@@ -328,6 +329,14 @@ const POWER_STYLES = {
     flameCore: "rgba(255,235,255,0.98)",
     flameMid: "rgba(210,90,255,0.95)",
     flameOuter: "rgba(110,0,220,0.70)"
+  },
+  "MEGUMI": {
+    hex: 0x26c6da,
+    css: "#00e5ff",
+    baseFreq: 190,
+    flameCore: "rgba(220,255,255,0.95)",
+    flameMid: "rgba(20,40,65,0.95)",
+    flameOuter: "rgba(0,180,210,0.72)"
   },
   "GETO": {
     hex: 0x00e5a0,
@@ -382,7 +391,7 @@ function playChargeSound(type) {
   const osc2 = audioCtx.createOscillator();
   const gain = audioCtx.createGain();
 
-  osc1.type = "sine";
+  osc1.type = type === "MEGUMI" ? "sawtooth" : "sine";
   osc2.type = "triangle";
 
   osc1.frequency.setValueAtTime(startFreq * 0.6, now);
@@ -403,33 +412,54 @@ function playChargeSound(type) {
   osc2.start(now);
   osc1.stop(now + 0.43);
   osc2.stop(now + 0.43);
+}
 
-  if (noiseBuffer) {
-    const noise = audioCtx.createBufferSource();
-    noise.buffer = noiseBuffer;
+// Bunyi khas lolongan/ngauman serigala bayang Megumi
+function playWolfHowlSound() {
+  if (!soundEnabled || !audioCtx) return;
+  initAudio();
 
-    const filter = audioCtx.createBiquadFilter();
-    filter.type = "bandpass";
-    filter.frequency.setValueAtTime(600, now);
-    filter.frequency.exponentialRampToValueAtTime(1600, now + 0.3);
-    filter.Q.value = 2.0;
+  const now = audioCtx.currentTime;
 
-    const noiseGain = audioCtx.createGain();
-    noiseGain.gain.setValueAtTime(0.001, now);
-    noiseGain.gain.linearRampToValueAtTime(0.14, now + 0.05);
-    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+  // Lolongan serigala (Wolf Howl)
+  const howlOsc = audioCtx.createOscillator();
+  const howlGain = audioCtx.createGain();
+  howlOsc.type = "triangle";
+  howlOsc.frequency.setValueAtTime(290, now);
+  howlOsc.frequency.exponentialRampToValueAtTime(540, now + 0.22);
+  howlOsc.frequency.exponentialRampToValueAtTime(340, now + 0.65);
 
-    noise.connect(filter);
-    filter.connect(noiseGain);
-    noiseGain.connect(audioCtx.destination);
+  howlGain.gain.setValueAtTime(0.001, now);
+  howlGain.gain.linearRampToValueAtTime(0.24, now + 0.12);
+  howlGain.gain.exponentialRampToValueAtTime(0.001, now + 0.68);
 
-    noise.start(now);
-    noise.stop(now + 0.38);
-  }
+  howlOsc.connect(howlGain);
+  howlGain.connect(audioCtx.destination);
+  howlOsc.start(now);
+  howlOsc.stop(now + 0.7);
+
+  // Ngauman bayang rendah (Shadow Growl)
+  const growlOsc = audioCtx.createOscillator();
+  const growlGain = audioCtx.createGain();
+  growlOsc.type = "sawtooth";
+  growlOsc.frequency.setValueAtTime(110, now);
+  growlOsc.frequency.exponentialRampToValueAtTime(65, now + 0.55);
+
+  growlGain.gain.setValueAtTime(0.22, now);
+  growlGain.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+
+  growlOsc.connect(growlGain);
+  growlGain.connect(audioCtx.destination);
+  growlOsc.start(now);
+  growlOsc.stop(now + 0.6);
 }
 
 function playLaunchSound(type) {
   if (!soundEnabled || !audioCtx) return;
+  if (type === "MEGUMI") {
+    playWolfHowlSound();
+    return;
+  }
   initAudio();
 
   const now = audioCtx.currentTime;
@@ -481,17 +511,17 @@ function playExplosionSound(type) {
   initAudio();
 
   const now = audioCtx.currentTime;
-  const isHollow = type === "HOLLOW PURPLE";
-  const duration = isHollow ? 0.95 : 0.65;
+  const isHeavy = type === "HOLLOW PURPLE" || type === "MEGUMI";
+  const duration = isHeavy ? 0.95 : 0.65;
 
   const subOsc = audioCtx.createOscillator();
   const subGain = audioCtx.createGain();
 
   subOsc.type = "sine";
-  subOsc.frequency.setValueAtTime(isHollow ? 150 : 120, now);
+  subOsc.frequency.setValueAtTime(isHeavy ? 150 : 120, now);
   subOsc.frequency.exponentialRampToValueAtTime(26, now + duration * 0.85);
 
-  subGain.gain.setValueAtTime(isHollow ? 0.55 : 0.4, now);
+  subGain.gain.setValueAtTime(isHeavy ? 0.55 : 0.4, now);
   subGain.gain.exponentialRampToValueAtTime(0.001, now + duration * 0.9);
 
   subOsc.connect(subGain);
@@ -506,11 +536,11 @@ function playExplosionSound(type) {
 
     const filter = audioCtx.createBiquadFilter();
     filter.type = "lowpass";
-    filter.frequency.setValueAtTime(isHollow ? 1400 : 950, now);
+    filter.frequency.setValueAtTime(isHeavy ? 1400 : 950, now);
     filter.frequency.exponentialRampToValueAtTime(85, now + duration);
 
     const noiseGain = audioCtx.createGain();
-    noiseGain.gain.setValueAtTime(isHollow ? 0.5 : 0.35, now);
+    noiseGain.gain.setValueAtTime(isHeavy ? 0.5 : 0.35, now);
     noiseGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
     noise.connect(filter);
@@ -694,8 +724,8 @@ function initThree() {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
 
-  scene.add(new THREE.AmbientLight(0xffffff, 1.5));
-  const light = new THREE.PointLight(0xffffff, 2.5);
+  scene.add(new THREE.AmbientLight(0xffffff, 1.8));
+  const light = new THREE.PointLight(0xffffff, 2.8);
   light.position.set(0, 5, 10);
   scene.add(light);
 }
@@ -705,7 +735,116 @@ function getPowerStyle(type) {
 }
 
 /* =========================================
-   8. REALISTIC 3D ENERGY PROJECTILE
+   8. 3D DIVINE DOGS (ANJING BAYANG MEGUMI) BUILDER
+========================================= */
+function buildSingleShadowDog(isWhiteDog, facingDir) {
+  const dog = new THREE.Group();
+  const bodyColor = isWhiteDog ? 0xf5f7fa : 0x111522;
+  const edgeColor = isWhiteDog ? 0x00e5ff : 0x7c4dff;
+
+  const furMat = new THREE.MeshStandardMaterial({
+    color: bodyColor,
+    roughness: 0.4,
+    metalness: 0.2
+  });
+
+  // Badan & Dada berotot
+  const chest = new THREE.Mesh(new THREE.SphereGeometry(0.24, 18, 18), furMat);
+  chest.scale.set(1.35, 0.95, 0.85);
+  dog.add(chest);
+
+  // Kepala serigala
+  const head = new THREE.Mesh(new THREE.ConeGeometry(0.19, 0.42, 16), furMat);
+  head.rotation.z = -Math.PI / 2;
+  head.position.set(0.32, 0.12, 0);
+  dog.add(head);
+
+  // Rahang bawah (mulut terbuka menerkam)
+  const jaw = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.30, 12), furMat);
+  jaw.rotation.z = -Math.PI / 2.3;
+  jaw.position.set(0.30, 0.01, 0);
+  dog.add(jaw);
+
+  // Dua telinga tajam menegak
+  const earGeo = new THREE.ConeGeometry(0.065, 0.24, 10);
+  const leftEar = new THREE.Mesh(earGeo, furMat);
+  leftEar.position.set(0.20, 0.30, 0.09);
+  leftEar.rotation.z = 0.25;
+  dog.add(leftEar);
+
+  const rightEar = new THREE.Mesh(earGeo, furMat);
+  rightEar.position.set(0.20, 0.30, -0.09);
+  rightEar.rotation.z = 0.25;
+  dog.add(rightEar);
+
+  // Mata merah menyala garang
+  const eyeMat = new THREE.MeshBasicMaterial({ color: 0xff1744 });
+  const leftEye = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8), eyeMat);
+  leftEye.position.set(0.31, 0.17, 0.085);
+  dog.add(leftEye);
+
+  const rightEye = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8), eyeMat);
+  rightEye.position.set(0.31, 0.17, -0.085);
+  dog.add(rightEye);
+
+  // Kaki hadapan menerkam
+  const legGeo = new THREE.CylinderGeometry(0.045, 0.03, 0.32, 8);
+  const frontLeg1 = new THREE.Mesh(legGeo, furMat);
+  frontLeg1.position.set(0.22, -0.16, 0.11);
+  frontLeg1.rotation.z = 0.9;
+  dog.add(frontLeg1);
+
+  const frontLeg2 = new THREE.Mesh(legGeo, furMat);
+  frontLeg2.position.set(0.22, -0.16, -0.11);
+  frontLeg2.rotation.z = 0.7;
+  dog.add(frontLeg2);
+
+  // Ekor bayang-bayang
+  const tail = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.38, 10), furMat);
+  tail.rotation.z = Math.PI / 2.4;
+  tail.position.set(-0.36, 0.08, 0);
+  dog.add(tail);
+
+  // Aura tenaga bayang di sekeliling anjing
+  const shadowAura = new THREE.Mesh(
+    new THREE.SphereGeometry(0.42, 16, 16),
+    new THREE.MeshBasicMaterial({
+      color: edgeColor,
+      transparent: true,
+      opacity: 0.24,
+      blending: THREE.AdditiveBlending
+    })
+  );
+  shadowAura.scale.set(1.5, 0.9, 0.9);
+  dog.add(shadowAura);
+
+  // Arahkan anjing menghadap lawan (kiri atau kanan)
+  if (facingDir < 0) {
+    dog.scale.x = -1;
+  }
+
+  return dog;
+}
+
+function createDivineDogsGroup(facingDir) {
+  const pack = new THREE.Group();
+
+  // Anjing Bayang Putih (atas-hadapan)
+  const whiteDog = buildSingleShadowDog(true, facingDir);
+  whiteDog.position.set(0.12 * facingDir, 0.22, 0.15);
+
+  // Anjing Bayang Hitam (bawah-belakang)
+  const blackDog = buildSingleShadowDog(false, facingDir);
+  blackDog.position.set(-0.12 * facingDir, -0.22, -0.15);
+
+  pack.add(whiteDog);
+  pack.add(blackDog);
+
+  return { group: pack, whiteDog, blackDog };
+}
+
+/* =========================================
+   9. REALISTIC 3D ENERGY & SHADOW PROJECTILE
 ========================================= */
 function createProjectile(owner, type, handPoint) {
   if (!THREE || gameOver) return;
@@ -715,51 +854,80 @@ function createProjectile(owner, type, handPoint) {
   const start = handPointToWorld(handPoint);
   const targetPlayer = players[1 - owner];
   const target = screenToWorld(targetPlayer.x, targetPlayer.y);
+  const facingDir = target.x >= start.x ? 1 : -1;
+
+  // JIKA KUASA MEGUMI: Munculkan 2 Ekor Anjing Bayang (Divine Dogs)
+  if (type === "MEGUMI") {
+    const { group, whiteDog, blackDog } = createDivineDogsGroup(facingDir);
+    group.position.copy(start);
+    scene.add(group);
+
+    projectiles.push({
+      mesh: group,
+      isMegumi: true,
+      whiteDog,
+      blackDog,
+      owner,
+      type,
+      target,
+      speed: 0.21,
+      life: 0
+    });
+
+    playLaunchSound(type);
+    return;
+  }
+
+  // JIKA KUASA TENAGA (BLUE, RED, HOLLOW PURPLE, GETO)
   const isHollow = type === "HOLLOW PURPLE";
-  const radius = isHollow ? 0.36 : 0.22;
+  const radius = isHollow ? 0.38 : 0.23;
 
   const group = new THREE.Group();
   group.position.copy(start);
 
+  // 1. Teras putih panas (atau teras hitam untuk Hollow Purple)
   const innerCore = new THREE.Mesh(
     new THREE.SphereGeometry(radius * 0.52, 24, 24),
     new THREE.MeshBasicMaterial({
-      color: 0xffffff,
+      color: isHollow ? 0x1a0033 : 0xffffff,
       transparent: true,
       opacity: 0.98,
-      blending: THREE.AdditiveBlending
+      blending: isHollow ? THREE.NormalBlending : THREE.AdditiveBlending
     })
   );
   group.add(innerCore);
 
+  // 2. Sfera tenaga utama
   const midCore = new THREE.Mesh(
     new THREE.SphereGeometry(radius, 32, 32),
     new THREE.MeshBasicMaterial({
       color,
       transparent: true,
-      opacity: 0.85,
+      opacity: 0.88,
       blending: THREE.AdditiveBlending
     })
   );
   group.add(midCore);
 
+  // 3. Aura luaran lembut
   const outerGlow = new THREE.Mesh(
-    new THREE.SphereGeometry(radius * 1.9, 24, 24),
+    new THREE.SphereGeometry(radius * 1.95, 24, 24),
     new THREE.MeshBasicMaterial({
       color,
       transparent: true,
-      opacity: 0.28,
+      opacity: 0.30,
       blending: THREE.AdditiveBlending
     })
   );
   group.add(outerGlow);
 
+  // 4. Dua lingkaran cincin plasma berputar
   const ring1 = new THREE.Mesh(
     new THREE.TorusGeometry(radius * 1.45, radius * 0.08, 12, 36),
     new THREE.MeshBasicMaterial({
       color: 0xffffff,
       transparent: true,
-      opacity: 0.75,
+      opacity: 0.78,
       blending: THREE.AdditiveBlending
     })
   );
@@ -767,11 +935,11 @@ function createProjectile(owner, type, handPoint) {
   group.add(ring1);
 
   const ring2 = new THREE.Mesh(
-    new THREE.TorusGeometry(radius * 1.7, radius * 0.07, 12, 36),
+    new THREE.TorusGeometry(radius * 1.72, radius * 0.07, 12, 36),
     new THREE.MeshBasicMaterial({
       color,
       transparent: true,
-      opacity: 0.65,
+      opacity: 0.68,
       blending: THREE.AdditiveBlending
     })
   );
@@ -782,6 +950,7 @@ function createProjectile(owner, type, handPoint) {
 
   projectiles.push({
     mesh: group,
+    isMegumi: false,
     ring1,
     ring2,
     outerGlow,
@@ -792,23 +961,25 @@ function createProjectile(owner, type, handPoint) {
     life: 0
   });
 
+  // Tiada letupan ketika kuasa dilepaskan.
+  // Letupan hanya berlaku apabila kuasa mengenai lawan.
   playLaunchSound(type);
 }
 
 /* =========================================
-   9. PARTICLE BURST & TRAIL
+   10. PARTICLE BURST & TRAIL
 ========================================= */
 function createBurst(position, color, amount = 30, power = 1, isTrail = false) {
   for (let i = 0; i < amount; i++) {
     const size = isTrail
-      ? Math.random() * 0.04 + 0.015
-      : Math.random() * 0.065 + 0.02;
+      ? Math.random() * 0.045 + 0.015
+      : Math.random() * 0.068 + 0.02;
 
     const geometry = new THREE.SphereGeometry(size, 6, 6);
     const material = new THREE.MeshBasicMaterial({
       color: i % 4 === 0 && !isTrail ? 0xffffff : color,
       transparent: true,
-      opacity: isTrail ? 0.7 : 1,
+      opacity: isTrail ? 0.72 : 1,
       blending: THREE.AdditiveBlending
     });
 
@@ -830,13 +1001,13 @@ function createPracticeBurst(point, type) {
   const style = getPowerStyle(type);
   const position = handPointToWorld(point);
   playLaunchSound(type);
-  setTimeout(() => playExplosionSound(type), 120);
-  createBurst(position, style.hex, 55, 1.4, false);
-  triggerImpactFeedback(style.css, 0.9);
+  setTimeout(() => playExplosionSound(type), 150);
+  createBurst(position, style.hex, 60, 1.5, false);
+  triggerImpactFeedback(style.css, 1.0);
 }
 
 /* =========================================
-   10. UPDATE PROJECTILES
+   11. UPDATE PROJECTILES
 ========================================= */
 function disposeGroup(group) {
   scene.remove(group);
@@ -858,32 +1029,48 @@ function updateProjectiles() {
       p.mesh.position.addScaledVector(direction, p.speed);
     }
 
-    p.ring1.rotation.x += 0.22;
-    p.ring1.rotation.y += 0.16;
-    p.ring2.rotation.y -= 0.24;
-    p.ring2.rotation.z += 0.18;
-    const pulse = 1 + Math.sin(p.life * 0.45) * 0.12;
-    p.outerGlow.scale.setScalar(pulse);
+    if (p.isMegumi) {
+      // Animasi larian menerkam dua ekor Anjing Bayang
+      p.whiteDog.position.y = 0.22 + Math.sin(p.life * 0.45) * 0.14;
+      p.blackDog.position.y = -0.22 - Math.sin(p.life * 0.45) * 0.14;
+      p.whiteDog.rotation.z = Math.cos(p.life * 0.45) * 0.15;
+      p.blackDog.rotation.z = -Math.cos(p.life * 0.45) * 0.15;
 
-    if (p.life % 2 === 0) {
-      createBurst(p.mesh.position.clone(), style.hex, 2, 0.18, true);
+      // Jejak asap bayang gelap + cyan
+      if (p.life % 2 === 0) {
+        createBurst(p.mesh.position.clone(), 0x00e5ff, 2, 0.22, true);
+        createBurst(p.mesh.position.clone(), 0x1a237e, 2, 0.22, true);
+      }
+    } else {
+      // Animasi putaran cincin tenaga & denyutan aura
+      p.ring1.rotation.x += 0.22;
+      p.ring1.rotation.y += 0.16;
+      p.ring2.rotation.y -= 0.24;
+      p.ring2.rotation.z += 0.18;
+      const pulse = 1 + Math.sin(p.life * 0.45) * 0.12;
+      p.outerGlow.scale.setScalar(pulse);
+
+      if (p.life % 2 === 0) {
+        createBurst(p.mesh.position.clone(), style.hex, 2, 0.18, true);
+      }
     }
 
     p.life++;
 
-    if (distance <= 0.32 || p.life > 140) {
-      const isHollow = p.type === "HOLLOW PURPLE";
+    // Impak apabila mengenai sasaran
+    if (distance <= 0.34 || p.life > 140) {
+      const isHeavy = p.type === "HOLLOW PURPLE" || p.type === "MEGUMI";
 
       playExplosionSound(p.type);
 
       createBurst(
         p.mesh.position.clone(),
         style.hex,
-        isHollow ? 95 : 55,
-        isHollow ? 2.2 : 1.4,
+        isHeavy ? 95 : 55,
+        isHeavy ? 2.2 : 1.4,
         false
       );
-      triggerImpactFeedback(style.css, isHollow ? 1.5 : 1.0);
+      triggerImpactFeedback(style.css, isHeavy ? 1.5 : 1.0);
 
       if (!practiceMode && !gameOver) {
         damagePlayer(1 - p.owner, DAMAGE[p.type]);
@@ -896,7 +1083,7 @@ function updateProjectiles() {
 }
 
 /* =========================================
-   11. UPDATE ENERGY EFFECTS & CAMERA SHAKE
+   12. UPDATE ENERGY EFFECTS & CAMERA SHAKE
 ========================================= */
 function updateEffects() {
   for (let i = effects.length - 1; i >= 0; i--) {
@@ -928,7 +1115,7 @@ function updateEffects() {
 }
 
 /* =========================================
-   12. HP SYSTEM
+   13. HP SYSTEM
 ========================================= */
 function updateHP() {
   hp1.style.width = (players[0].hp / MAX_HP * 100) + "%";
@@ -952,7 +1139,7 @@ function damagePlayer(index, amount) {
 }
 
 /* =========================================
-   13. FINGER ANGLE ANALYSIS
+   14. FINGER ANGLE & GESTURE RECOGNITION
 ========================================= */
 function distanceBetween(a, b) {
   const dx = a.x - b.x;
@@ -977,12 +1164,9 @@ function fingerExtended(lm, mcp, pip, tip) {
   const angle = angleAt(lm[mcp], lm[pip], lm[tip]);
   const tipDistance = distanceBetween(lm[tip], lm[0]);
   const jointDistance = distanceBetween(lm[pip], lm[0]);
-  return (angle > 150 && tipDistance > jointDistance * 1.04);
+  return (angle > 148 && tipDistance > jointDistance * 1.03);
 }
 
-/* =========================================
-   14. GESTURE RECOGNITION
-========================================= */
 function detectGesture(lm) {
   const indexUp = fingerExtended(lm, 5, 6, 8);
   const middleUp = fingerExtended(lm, 9, 10, 12);
@@ -993,10 +1177,31 @@ function detectGesture(lm) {
   const palmScale = distanceBetween(lm[0], lm[9]);
   const pinchRatio = palmScale > 0 ? pinchDistance / palmScale : 1;
 
-  if (pinchRatio < 0.34) return "GETO";
-  if (indexUp && middleUp && !ringUp && !pinkyUp) return "HOLLOW PURPLE";
-  if (indexUp && !middleUp && !ringUp && !pinkyUp) return "BLUE";
-  if (!indexUp && middleUp && !ringUp && !pinkyUp) return "RED";
+  // 1. TANDA OK (👌): Ibu jari + telunjuk bersentuhan bulat, dan jari tengah/manis/kelingking ditegakkan -> MEGUMI (DIVINE DOGS)
+  if (pinchRatio < 0.38 && middleUp && ringUp) {
+    return "MEGUMI";
+  }
+
+  // 2. CUBIT RAPAT: Ibu jari + telunjuk bersentuhan, jari lain dilipat -> GETO
+  if (pinchRatio < 0.32 && !middleUp && !ringUp) {
+    return "GETO";
+  }
+
+  // 3. DUA JARI (Telunjuk + Tengah) -> HOLLOW PURPLE
+  if (indexUp && middleUp && !ringUp && !pinkyUp) {
+    return "HOLLOW PURPLE";
+  }
+
+  // 4. TELUNJUK SAHAJA -> BLUE
+  if (indexUp && !middleUp && !ringUp && !pinkyUp) {
+    return "BLUE";
+  }
+
+  // 5. JARI TENGAH SAHAJA -> RED
+  if (!indexUp && middleUp && !ringUp && !pinkyUp) {
+    return "RED";
+  }
+
   return "";
 }
 
@@ -1005,7 +1210,7 @@ function detectGesture(lm) {
 ========================================= */
 function getAttackPoint(lm, gesture) {
   let x, y;
-  if (gesture === "GETO") {
+  if (gesture === "MEGUMI" || gesture === "GETO") {
     x = (lm[4].x + lm[8].x) / 2;
     y = (lm[4].y + lm[8].y) / 2;
   } else if (gesture === "HOLLOW PURPLE") {
@@ -1205,7 +1410,9 @@ function processPlayerHand(index, selectedHand, now) {
     }
     state.ready = true;
     state.origin = { x: attackPoint.x, y: attackPoint.y };
-    player.message = "API AKTIF! HAYUN KE ARAH LAWAN";
+    player.message = gesture === "MEGUMI"
+      ? "BAYANG SERIGALA AKTIF! HAYUN!"
+      : "API AKTIF! HAYUN KE ARAH LAWAN";
     playChargeSound(gesture);
     return;
   }
@@ -1215,7 +1422,7 @@ function processPlayerHand(index, selectedHand, now) {
   const swingTowardsOpponent = dx * directionToOpponent > 0 && Math.abs(dx) >= SWING_THRESHOLD;
 
   if (!swingTowardsOpponent) {
-    player.message = gesture + " - API AKTIF! HAYUN KE ARAH LAWAN";
+    player.message = gesture + " - AKTIF! HAYUN KE ARAH LAWAN";
     return;
   }
 
@@ -1223,14 +1430,16 @@ function processPlayerHand(index, selectedHand, now) {
   player.lastAttack = now;
 
   if (practiceMode) {
-    createPracticeBurst(attackPoint, gesture);
+    createProjectile(index, gesture, attackPoint);
     player.message = "LATIHAN: " + gesture + " BERJAYA!";
   } else if (!gameOver) {
     createProjectile(index, gesture, attackPoint);
     player.message = gesture + " DILEPASKAN!";
   }
 
-  statusElement.textContent = "PLAYER " + (index + 1) + " MELEPASKAN " + gesture + "!";
+  statusElement.textContent = gesture === "MEGUMI"
+    ? "PLAYER " + (index + 1) + " MENYERU ANJING BAYANG MEGUMI!"
+    : "PLAYER " + (index + 1) + " MELEPASKAN " + gesture + "!";
   resetAttackState(index);
 }
 
@@ -1544,7 +1753,7 @@ function togglePractice() {
   button.textContent = practiceMode ? "PRACTICE: ON" : "PRACTICE: OFF";
   button.style.background = practiceMode ? "#00a884" : "#00897b";
   resetGame();
-  statusElement.textContent = practiceMode ? "PRACTICE MODE - HP TIDAK AKAN BERKURANG" : "BATTLE MODE - FIGHT!";
+  statusElement.textContent = practiceMode ? "PRACTICE MODE - CUBA KUASA ANDA" : "BATTLE MODE - FIGHT!";
 }
 
 function toggleSound() {
